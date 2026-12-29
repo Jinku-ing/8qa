@@ -1,0 +1,19 @@
+{
+  "name": "exam-practice-apk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "期末刷题（物流系统 542 题）· Capacitor 打包 Android APK",
+  "scripts": {
+    "android:add": "cap add android",
+    "android:sync": "cap sync android",
+    "android:build": "cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "appId": "com.exam.practice",
+  "appName": "期末刷题",
+  "webDir": "www",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}
