@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
+<title>期末刷题</title>
+<style>
+/* ============================================================
+   期末刷题 · 单文件应用（HTML / CSS / JS 全部内嵌，无外部依赖）
+   ============================================================ */
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --text: #1b1b1f;
+  --text-2: #66666f;
+  --text-3: #9a9aa3;
+  --line: #e4e2dc;
+  --accent: #2f4bdb;
+  --accent-soft: #eaedfb;
+  --ok: #1f8a4c;
+  --bad: #c8372d;
+  --mark: #b7791f;
+  --mark-soft: #fdf3e0;
+  --overlay: rgba(0, 0, 0, .35);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121214;
+    --surface: #1c1c20;
+    --text: #ececf1;
+    --text-2: #a3a3ad;
+    --text-3: #6f6f79;
+    --line: #2c2c33;
+    --accent: #7b93ff;
+    --accent-soft: #1f2540;
+    --ok: #4cc38a;
+    --bad: #ff6f66;
+    --mark: #e0a84a;
+    --mark-soft: #3a2a12;
+    --overlay: rgba(0, 0, 0, .55);
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button { font: inherit; color: inherit; -webkit-appearance: none; appearance: none; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.app { max-width: 760px; margin: 0 auto; padding: 0 20px 48px; }
+.has-topbar .app { padding-top: 58px; }
+.has-bottombar .app { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+.view { animation: fade-in .2s ease both; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes flash { from { background: var(--accent-soft); } to { background: transparent; } }
+@keyframes slide-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- 图标 ---------- */
+.icon-btn {
+  width: 40px; height: 40px; flex: none;
+  display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: transparent; cursor: pointer;
+}
+.icon-btn:active { background: var(--accent-soft); }
+.icon-btn svg { width: 22px; height: 22px; }
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top);
+}
+.topbar-inner {
+  max-width: 760px; margin: 0 auto; height: 52px;
+  display: flex; align-items: center; gap: 6px; padding: 0 12px 0 6px;
+}
+.topbar-title {
+  flex: 1; min-width: 0; font-size: 15px; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.topbar-right {
+  display: flex; align-items: center; gap: 14px;
+  font-size: 14px; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.topbar-right .stat { display: inline-flex; align-items: center; gap: 4px; }
+.topbar-right .stat svg { width: 16px; height: 16px; }
+.topbar-right .mark { color: var(--mark); }
+.progress { height: 2px; background: var(--line); }
+.progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
+
+/* ---------- 首页 ---------- */
+.brand { margin: 44px 0 8px; font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: .02em; }
+.brand-sub { margin: 0 0 28px; font-size: 14px; color: var(--text-2); }
+.entries { border-top: 1px solid var(--line); }
+.entry {
+  display: flex; align-items: center; gap: 16px; width: 100%;
+  padding: 20px 0; border: 0; border-bottom: 1px solid var(--line);
+  background: transparent; text-align: left; cursor: pointer;
+}
+.entry:active { background: var(--accent-soft); }
+.entry-num { width: 26px; flex: none; font-size: 13px; color: var(--text-3); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.entry-body { flex: 1; min-width: 0; }
+.entry-title { display: block; font-size: 20px; font-weight: 600; line-height: 1.3; }
+.entry-desc { display: block; margin-top: 4px; font-size: 14px; color: var(--text-2); }
+.entry > svg { width: 18px; height: 18px; flex: none; color: var(--text-3); }
+
+.block { padding: 18px 0; border-top: 1px solid var(--line); }
+.block h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+.block h3 span { font-size: 14px; font-weight: 400; color: var(--text-2); }
+.home-wrongbook { margin-top: 28px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: transparent; font-size: 14px; color: var(--text-2);
+}
+button.chip { cursor: pointer; }
+.chip b { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.chip.ok { color: var(--ok); border-color: var(--ok); }
+.chip.bad { color: var(--bad); border-color: var(--bad); }
+.chip svg { width: 14px; height: 14px; }
+.empty { margin: 0; font-size: 14px; color: var(--text-3); }
+.hint { margin: 12px 0 0; font-size: 13px; color: var(--text-3); line-height: 1.6; }
+.home-wrongbook .btn { margin-top: 14px; }
+.foot-note { margin: 36px 0 0; font-size: 13px; color: var(--text-3); line-height: 1.7; }
+
+/* ---------- 选择页 ---------- */
+.select-title { margin: 26px 0 4px; font-size: 26px; font-weight: 700; }
+.select-sub { margin: 0 0 16px; font-size: 14px; color: var(--text-2); }
+.select-list { border-top: 1px solid var(--line); }
+.row {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 16px 0; border: 0; border-bottom: 1px solid var(--line);
+  background: transparent; text-align: left; cursor: pointer;
+}
+.row:active { background: var(--accent-soft); }
+.row-body { flex: 1; min-width: 0; }
+.row-title { display: block; font-size: 17px; font-weight: 600; line-height: 1.3; }
+.row-sub { display: block; margin-top: 3px; font-size: 13px; color: var(--text-2); }
+.row > svg { width: 16px; height: 16px; flex: none; color: var(--text-3); }
+
+/* ---------- 答题页 ---------- */
+.q-wrap { position: relative; animation: fade-in .18s ease both; }
+.q-index {
+  position: absolute; right: 0; top: 4px; pointer-events: none;
+  font-size: 60px; font-weight: 700; line-height: 1; color: var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.q-meta { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 20px; padding-right: 48px; font-size: 14px; color: var(--text-2); }
+.q-type { color: var(--accent); font-weight: 600; }
+.pill { display: inline-flex; align-items: center; padding: 1px 9px; border-radius: 999px; font-size: 13px; line-height: 1.5; }
+.pill.mark { background: var(--mark-soft); color: var(--mark); }
+.q-stem { position: relative; margin: 12px 0 22px; font-size: 18px; line-height: 1.7; font-weight: 600; word-break: break-word; }
+.opts { border-top: 1px solid var(--line); }
+.opt {
+  display: flex; align-items: flex-start; gap: 14px; width: 100%;
+  padding: 14px 6px 14px 0; border: 0; border-bottom: 1px solid var(--line);
+  background: transparent; text-align: left; cursor: pointer;
+  font-size: 16px; line-height: 1.55; color: var(--text-2);
+}
+.opt-key {
+  flex: none; width: 28px; height: 28px; margin-top: -1px;
+  display: grid; place-items: center; border-radius: 50%;
+  border: 1.5px solid var(--text-3); font-size: 14px; font-weight: 600; color: var(--text-2);
+  transition: background .15s, border-color .15s, color .15s;
+}
+.opt.multiple .opt-key { border-radius: 9px; }
+.opt:active .opt-key { border-color: var(--accent); }
+.opt[aria-checked="true"] { color: var(--text); font-weight: 500; }
+.opt[aria-checked="true"] .opt-key { background: var(--accent); border-color: var(--accent); color: #fff; }
+.opt-text { flex: 1; min-width: 0; word-break: break-word; }
+.judge-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.judge-opt {
+  height: 64px; border-radius: 16px; border: 1.5px solid var(--line);
+  background: var(--surface); font-size: 18px; font-weight: 600; color: var(--text-2); cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.judge-opt[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ---------- 底栏 ---------- */
+.bottombar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  background: var(--surface); border-top: 1px solid var(--line);
+}
+.bottombar-inner {
+  max-width: 760px; margin: 0 auto; display: flex; gap: 10px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+}
+.btn {
+  flex: 1; min-width: 0; height: 46px; padding: 0 12px; border-radius: 23px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: transform .1s, opacity .15s;
+}
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+.btn.marked { color: var(--mark); border-color: var(--mark); background: var(--mark-soft); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn:not(:disabled):active { transform: scale(.97); }
+.home-wrongbook .btn { flex: none; padding: 0 22px; }
+
+/* ---------- 结果页 ---------- */
+.score { padding: 30px 0 22px; }
+.score-main { display: flex; align-items: baseline; gap: 10px; }
+.score-num { font-size: 52px; font-weight: 700; line-height: 1; color: var(--ok); font-variant-numeric: tabular-nums; }
+.score-den { font-size: 16px; color: var(--text-2); }
+.score-sub { margin-top: 12px; font-size: 14px; color: var(--text-2); }
+.filters {
+  position: sticky; top: calc(53px + env(safe-area-inset-top)); z-index: 5;
+  display: flex; gap: 8px; padding: 12px 0; margin-top: 4px;
+  background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.fchip {
+  padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: transparent; font-size: 14px; color: var(--text-2); cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.fchip.on { background: var(--text); border-color: var(--text); color: var(--bg); }
+.res-item { padding: 16px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 110px; }
+.res-item.expandable { cursor: pointer; }
+.res-item.flash { animation: flash 1.4s ease; }
+.res-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; color: var(--text-2); }
+.res-head .id { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.res-verdict { margin-left: auto; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+.res-verdict svg { width: 15px; height: 15px; }
+.res-item.ok .res-verdict { color: var(--ok); }
+.res-item.bad .res-verdict { color: var(--bad); }
+.res-stem { margin: 8px 0 10px; font-size: 16px; line-height: 1.6; word-break: break-word; }
+.res-ans { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; font-size: 14px; color: var(--text-2); }
+.res-ans b { margin-left: 6px; font-weight: 600; letter-spacing: .08em; color: var(--text); font-variant-numeric: tabular-nums; }
+.res-ans b.bad { color: var(--bad); }
+.res-ans b.std { color: var(--ok); }
+.res-toggle { margin-left: auto; display: inline-flex; color: var(--text-3); }
+.res-toggle svg { width: 16px; height: 16px; transition: transform .2s; }
+.res-item.open .res-toggle svg { transform: rotate(90deg); }
+.res-opts { margin-top: 10px; padding-top: 6px; border-top: 1px dashed var(--line); }
+.res-opt { display: flex; align-items: flex-start; gap: 12px; padding: 7px 0; font-size: 15px; line-height: 1.5; color: var(--text-3); }
+.res-opt .k {
+  flex: none; width: 24px; height: 24px; margin-top: -1px; display: grid; place-items: center;
+  border-radius: 50%; border: 1.5px solid var(--line); font-size: 13px; font-weight: 600;
+}
+.res-opt.multiple .k { border-radius: 7px; }
+.res-opt.std { color: var(--text); }
+.res-opt.std .k { background: var(--ok); border-color: var(--ok); color: #fff; }
+.res-opt.mine:not(.std) { color: var(--text); }
+.res-opt.mine:not(.std) .k { background: var(--bad); border-color: var(--bad); color: #fff; }
+
+/* ---------- 答题卡 ---------- */
+.overlay { position: fixed; inset: 0; z-index: 30; background: var(--overlay); display: flex; align-items: flex-end; justify-content: center; }
+.overlay.center { align-items: center; padding: 20px; }
+.sheet {
+  width: 100%; max-width: 760px; max-height: 82vh; max-height: 82dvh; overflow: auto;
+  padding: 12px 20px calc(20px + env(safe-area-inset-bottom));
+  background: var(--surface); border-radius: 18px 18px 0 0; animation: slide-up .22s ease both;
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.sheet-title { font-size: 16px; font-weight: 600; }
+.sheet-title span { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.sheet-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 12px; font-size: 13px; color: var(--text-2); }
+.sheet-legend i { display: inline-block; width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; border-radius: 4px; border: 1.5px solid var(--text-3); }
+.sheet-legend i.ans { background: var(--accent); border-color: var(--accent); }
+.sheet-legend i.cur { border-color: var(--accent); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--accent); }
+.sheet-legend i.mk { border-color: var(--mark); background: var(--mark-soft); }
+.sheet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; }
+.cell {
+  position: relative; height: 44px; border-radius: 10px;
+  border: 1.5px solid var(--line); background: transparent; color: var(--text-2);
+  font-size: 15px; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.cell.ans { background: var(--accent); border-color: var(--accent); color: #fff; }
+.cell.mk::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--mark); }
+.cell.ans.mk::after { background: #fff; }
+.cell.cur { border-color: var(--accent); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--accent); }
+
+/* ---------- 弹窗 ---------- */
+.dialog { width: 100%; max-width: 360px; padding: 22px 22px 18px; background: var(--surface); border-radius: 18px; animation: pop .18s ease both; }
+.dialog h3 { margin: 0 0 8px; font-size: 17px; }
+.dialog p { margin: 0 0 18px; font-size: 15px; line-height: 1.6; color: var(--text-2); }
+.dialog-actions { display: flex; gap: 10px; }
+
+/* ---------- 小屏 ---------- */
+@media (max-width: 400px) {
+  .app { padding-left: 16px; padding-right: 16px; }
+  .bottombar-inner { gap: 8px; padding-left: 12px; padding-right: 12px; }
+  .btn { padding: 0 8px; font-size: 14px; }
+  .q-index { font-size: 48px; }
+  .topbar-inner { padding-right: 6px; }
+  .topbar-right { gap: 10px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar" id="topbar" hidden>
+  <div class="topbar-inner">
+    <button type="button" class="icon-btn" id="btn-back" aria-label="返回"></button>
+    <div class="topbar-title" id="topbar-title"></div>
+    <div class="topbar-right" id="topbar-right"></div>
+  </div>
+  <div class="progress" id="progress" hidden><i id="progress-fill"></i></div>
+</header>
+
+<main class="app">
+  <!-- 首页：两种练习模式的独立入口 -->
+  <section id="view-home" class="view">
+    <h1 class="brand">期末刷题</h1>
+    <p class="brand-sub" id="home-sub"></p>
+    <div class="entries">
+      <button type="button" class="entry" data-mode="chapter">
+        <span class="entry-num">01</span>
+        <span class="entry-body">
+          <span class="entry-title">章节练习</span>
+          <span class="entry-desc">第 1 章至第 8 章逐章练习，或全部章节混合</span>
+        </span>
+      </button>
+      <button type="button" class="entry" data-mode="type">
+        <span class="entry-num">02</span>
+        <span class="entry-body">
+          <span class="entry-title">题型练习</span>
+          <span class="entry-desc">按单选 / 多选 / 判断跨章节练习，或全部题型</span>
+        </span>
+      </button>
+    </div>
+    <section class="block home-wrongbook" id="home-wrongbook" hidden>
+      <h3>本轮错题本 <span id="home-wrong-count"></span></h3>
+      <div class="chips" id="home-wrong-chips"></div>
+      <button type="button" class="btn primary" id="home-btn-redo">只做错题</button>
+      <p class="hint">错题重做：做对移除，做错保留。开始新一轮练习时自动清空。</p>
+    </section>
+    <p class="foot-note">答题过程中不判分、不显示标准答案；提交批次后统一显示对错、我的答案与标准答案（不含解析）。错题本仅在本轮练习内有效，不跨次保存。手机上左滑（手指向左滑）可返回上一页。</p>
+  </section>
+
+  <!-- 选择章节 / 题型 -->
+  <section id="view-select" class="view" hidden>
+    <h2 class="select-title" id="select-title"></h2>
+    <p class="select-sub" id="select-sub"></p>
+    <div class="select-list" id="select-list"></div>
+  </section>
+
+  <!-- 答题 -->
+  <section id="view-quiz" class="view" hidden>
+    <div id="question"></div>
+  </section>
+
+  <!-- 批次结果 -->
+  <section id="view-result" class="view" hidden>
+    <div id="result"></div>
+  </section>
+</main>
+
+<nav class="bottombar" id="bottombar" hidden>
+  <div class="bottombar-inner" id="bottombar-inner"></div>
+</nav>
+
+<!-- 答题卡 -->
+<div class="overlay" id="sheet-overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="答题卡">
+    <div class="sheet-head">
+      <div class="sheet-title">答题卡 <span id="sheet-stats"></span></div>
+      <button type="button" class="icon-btn" id="sheet-close" aria-label="关闭答题卡"></button>
+    </div>
+    <div class="sheet-legend">
+      <span><i class="ans"></i>已答</span>
+      <span><i></i>未答</span>
+      <span><i class="mk"></i>已标记</span>
+      <span><i class="cur"></i>当前</span>
+    </div>
+    <div class="sheet-grid" id="sheet-grid"></div>
+  </div>
+</div>
+
+<!-- 确认弹窗 -->
+<div class="overlay center" id="dialog-overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <h3 id="dialog-title"></h3>
+    <p id="dialog-body"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="dialog-cancel"></button>
+      <button type="button" class="btn primary" id="dialog-ok"></button>
+    </div>
+  </div>
+</div>
+
+<noscript><p style="padding:20px">本应用需要启用 JavaScript。</p></noscript>
+
+<!-- ============================================================
+     题库（JSON 数组）—— 更换题库时只需替换下面这一块的内容
+     每题字段：
+       id       题号（正整数；省略时按顺序自动编号）
+       chapter  章节序号，如 1 表示第 1 章
+       type     题型：single（单选）/ multiple（多选）/ judge（判断）
+       stem     题干
+       options  选项对象，如 {"A": "...", "B": "..."}；判断题可省略（默认 A=对，B=错）
+       answer   标准答案，如 "B" 或 "ABD"（多选按字母集合完全一致判分）
+     ============================================================ -->
+<script type="application/json" id="question-bank">
+[
+{"id": 1, "chapter": 1, "type": "single", "stem": "点和（）是物流系统的网络要素。", "options": {"A": "人", "B": "线", "C": "物", "D": "财"}, "answer": "B"},
+{"id": 2, "chapter": 1, "type": "single", "stem": "（）是单位时间流体转移的空间距离大小，反应流体转移速度的大小。", "options": {"A": "载体", "B": "流向", "C": "流速", "D": "流程"}, "answer": "C"},
+{"id": 3, "chapter": 1, "type": "single", "stem": "下列说法错误的是（）", "options": {"A": "效益背反的特性体现了物流系统中一方利益的追求要以牺牲另一方的利益为代价。", "B": "为了寻求物流系统的整体最优，必须完全消除系统各环节之间的矛盾和冲突。", "C": "运输成本和库存成本常常存在冲突。", "D": "物流系统与外部系统之间存在联系和矛盾。"}, "answer": "B"},
+{"id": 4, "chapter": 1, "type": "single", "stem": "运输、储存、装卸、搬运，包装、流通加工、配送、信息处理等是 ( )", "options": {"A": "物流系统的物质要素", "B": "物流系统的根本要素", "C": "物流系统的系统资源要素", "D": "物流系统的功能要素"}, "answer": "D"},
+{"id": 5, "chapter": 1, "type": "single", "stem": "以下哪项不是系统的基本特征？（ ）", "options": {"A": "整体性", "B": "独立性", "C": "相关性", "D": "目的性"}, "answer": "B"},
+{"id": 6, "chapter": 1, "type": "single", "stem": "物流系统的核心功能不包括（ ）", "options": {"A": "运输", "B": "储存", "C": "生产", "D": "配送"}, "answer": "C"},
+{"id": 7, "chapter": 1, "type": "single", "stem": "物流系统中，连接生产与消费的关键环节是（ ）", "options": {"A": "包装", "B": "运输", "C": "流通加工", "D": "信息处理"}, "answer": "B"},
+{"id": 8, "chapter": 1, "type": "single", "stem": "系统存在的前提是（ ）", "options": {"A": "要素集合", "B": "目标明确", "C": "环境适应", "D": "功能完整"}, "answer": "A"},
+{"id": 9, "chapter": 1, "type": "single", "stem": "物流系统的支撑要素不包括（ ）", "options": {"A": "行政命令", "B": "法律制度", "C": "商业习惯", "D": "物流信息"}, "answer": "D"},
+{"id": 10, "chapter": 1, "type": "single", "stem": "物流系统规划与设计的首要步骤是（ ）", "options": {"A": "方案实施", "B": "目标确定", "C": "现状分析", "D": "方案评估"}, "answer": "B"},
+{"id": 11, "chapter": 1, "type": "single", "stem": "以下属于物流系统功能要素的是（ ）", "options": {"A": "物流政策", "B": "装卸搬运", "C": "物流设备", "D": "物流管理"}, "answer": "B"},
+{"id": 12, "chapter": 1, "type": "single", "stem": "系统中各要素相互作用、相互依赖的关系体现了系统的（ ）", "options": {"A": "整体性", "B": "相关性", "C": "动态性", "D": "层次性"}, "answer": "B"},
+{"id": 13, "chapter": 1, "type": "single", "stem": "物流系统的总目标是（ ）", "options": {"A": "服务最优", "B": "成本最低", "C": "效益最大化", "D": "效率最高"}, "answer": "C"},
+{"id": 14, "chapter": 1, "type": "single", "stem": "物流系统的物质基础要素不包括（ ）", "options": {"A": "法律制度", "B": "物流组织及管理", "C": "物流信息技术", "D": "物流装备"}, "answer": "A"},
+{"id": 15, "chapter": 1, "type": "single", "stem": "系统规划的核心是（ ）", "options": {"A": "资源配置", "B": "目标设定", "C": "流程优化", "D": "风险控制"}, "answer": "A"},
+{"id": 16, "chapter": 1, "type": "single", "stem": "以下不属于物流系统规划与设计原则的是（ ）", "options": {"A": "系统性原则", "B": "静态性原则", "C": "经济性原则", "D": "可行性原则"}, "answer": "B"},
+{"id": 17, "chapter": 1, "type": "single", "stem": "物流系统中，实现货物空间位移的功能是（ ）", "options": {"A": "储存", "B": "运输", "C": "配送", "D": "装卸"}, "answer": "B"},
+{"id": 18, "chapter": 1, "type": "single", "stem": "物流系统的管理要素不包括（ ）", "options": {"A": "计划", "B": "组织", "C": "包装", "D": "控制"}, "answer": "C"},
+{"id": 19, "chapter": 1, "type": "single", "stem": "系统从无序到有序的发展体现了系统的（ ）", "options": {"A": "动态性", "B": "开放性", "C": "进化性", "D": "稳定性"}, "answer": "C"},
+{"id": 20, "chapter": 1, "type": "single", "stem": "物流系统规划与设计的最终成果是（ ）", "options": {"A": "规划报告", "B": "设备清单", "C": "人员配置", "D": "资金预算"}, "answer": "A"},
+{"id": 21, "chapter": 1, "type": "single", "stem": "以下属于物流系统增值服务要素的是（ ）", "options": {"A": "流通加工", "B": "运输", "C": "储存", "D": "装卸"}, "answer": "A"},
+{"id": 22, "chapter": 1, "type": "multiple", "stem": "下列属于物流系统的功能是（）", "options": {"A": "输入", "B": "输出", "C": "转换", "D": "反馈"}, "answer": "ABCD"},
+{"id": 23, "chapter": 1, "type": "multiple", "stem": "系统的基本特征包括（ ）", "options": {"A": "整体性", "B": "相关性", "C": "目的性", "D": "动态性", "E": "独立性"}, "answer": "ABCD"},
+{"id": 24, "chapter": 1, "type": "multiple", "stem": "物流系统的功能要素包括（ ）", "options": {"A": "运输", "B": "储存", "C": "装卸搬运", "D": "包装", "E": "信息处理"}, "answer": "ABCDE"},
+{"id": 25, "chapter": 1, "type": "multiple", "stem": "《“十四五” 现代物流发展规划》的主要目标包括（ ）", "options": {"A": "物流效率大幅提升", "B": "服务质量显著改善", "C": "成本水平持续下降", "D": "创新能力明显增强", "E": "规模总量快速增长"}, "answer": "ABC"},
+{"id": 26, "chapter": 1, "type": "multiple", "stem": "物流系统的构成要素包括（ ）", "options": {"A": "功能要素", "B": "支撑要素", "C": "物质基础要素", "D": "管理要素", "E": "环境要素"}, "answer": "ABCDE"},
+{"id": 27, "chapter": 1, "type": "multiple", "stem": "物流系统规划与设计的原则有（ ）", "options": {"A": "系统性原则", "B": "经济性原则", "C": "可行性原则", "D": "前瞻性原则", "E": "静态性原则"}, "answer": "ABCD"},
+{"id": 28, "chapter": 1, "type": "multiple", "stem": "以下属于物流系统支撑要素的有（ ）", "options": {"A": "法律制度", "B": "行政命令", "C": "标准化", "D": "商业习惯", "E": "物流设施"}, "answer": "ABCD"},
+{"id": 29, "chapter": 1, "type": "multiple", "stem": "物流系统的目标包括（ ）", "options": {"A": "服务目标", "B": "成本目标", "C": "效率目标", "D": "质量目标", "E": "环保目标"}, "answer": "ABCDE"},
+{"id": 30, "chapter": 1, "type": "multiple", "stem": "系统规划的基本步骤包括（ ）", "options": {"A": "现状分析", "B": "目标确定", "C": "方案设计", "D": "方案评估", "E": "方案实施"}, "answer": "ABCDE"},
+{"id": 31, "chapter": 1, "type": "multiple", "stem": "以下属于物流系统物质基础要素的有（ ）", "options": {"A": "物流设施", "B": "物流设备", "C": "物流工具", "D": "物流信息技术", "E": "物流资金"}, "answer": "ABCD"},
+{"id": 32, "chapter": 1, "type": "multiple", "stem": "物流系统规划与设计的影响因素包括（ ）", "options": {"A": "市场需求", "B": "技术发展", "C": "政策法规", "D": "经济环境", "E": "自然条件"}, "answer": "ABCDE"},
+{"id": 33, "chapter": 1, "type": "multiple", "stem": "物流系统的管理要素包括（ ）", "options": {"A": "计划", "B": "组织", "C": "指挥", "D": "协调", "E": "控制"}, "answer": "ABCDE"},
+{"id": 34, "chapter": 1, "type": "multiple", "stem": "以下属于物流系统增值服务要素的有（ ）", "options": {"A": "流通加工", "B": "物流配送", "C": "信息咨询", "D": "货物保险", "E": "装卸搬运"}, "answer": "ACD"},
+{"id": 35, "chapter": 1, "type": "multiple", "stem": "系统的动态性体现在（ ）", "options": {"A": "要素的变化", "B": "结构的调整", "C": "功能的优化", "D": "环境的适应", "E": "目标的改变"}, "answer": "ABCD"},
+{"id": 36, "chapter": 1, "type": "multiple", "stem": "物流系统的环境要素包括（ ）", "options": {"A": "经济环境", "B": "政治环境", "C": "社会环境", "D": "技术环境", "E": "自然环境"}, "answer": "ABCDE"},
+{"id": 37, "chapter": 1, "type": "multiple", "stem": "物流系统规划与设计的核心内容包括（ ）", "options": {"A": "物流网络规划", "B": "物流设施布局", "C": "物流流程设计", "D": "物流资源配置", "E": "物流组织架构设计"}, "answer": "ABCDE"},
+{"id": 38, "chapter": 1, "type": "multiple", "stem": "以下属于物流系统功能要素中核心功能的有（ ）", "options": {"A": "运输", "B": "储存", "C": "包装", "D": "配送", "E": "信息处理"}, "answer": "ABD"},
+{"id": 39, "chapter": 1, "type": "multiple", "stem": "系统的整体性体现在（ ）", "options": {"A": "要素之间的协同", "B": "整体功能大于部分之和", "C": "目标的统一性", "D": "结构的完整性", "E": "环境的适应性"}, "answer": "ABCD"},
+{"id": 40, "chapter": 1, "type": "judge", "stem": "物流集成需要成本，是有条件、分层次的，并要靠一定的制度安排来保证。", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 41, "chapter": 1, "type": "judge", "stem": "物流系统有六个流动要素，它们是流体、载体、流向、流量、流程和流速。在物流过程中，这六个要素相互关联、相互制约，但在物流系统分析时，可以选择一个或多个要素进行考虑。", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 42, "chapter": 1, "type": "judge", "stem": "顺丰从云南空运一批重达 1KG 的鲜花到福州，‘云南-福州’指的是流向。", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 43, "chapter": 1, "type": "judge", "stem": "系统的整体性意味着系统各要素独立发挥作用。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 44, "chapter": 1, "type": "judge", "stem": "物流系统的核心功能包括运输和储存。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 45, "chapter": 1, "type": "judge", "stem": "系统规划与设计不需要考虑环境因素。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 46, "chapter": 1, "type": "judge", "stem": "物流系统的目标仅包括成本最低。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 47, "chapter": 1, "type": "judge", "stem": "系统的相关性体现了各要素之间相互依赖、相互作用的关系。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 48, "chapter": 1, "type": "judge", "stem": "物流系统规划与设计的首要步骤是方案实施。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 49, "chapter": 1, "type": "judge", "stem": "物流系统的物质基础要素包括物流资金和物流人才。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 50, "chapter": 1, "type": "judge", "stem": "系统的动态性要求规划设计具有灵活性。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 51, "chapter": 1, "type": "judge", "stem": "物流系统的管理要素包括计划、组织和包装。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 52, "chapter": 1, "type": "judge", "stem": "系统的目的性是指系统存在具有明确的目标。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 53, "chapter": 1, "type": "judge", "stem": "物流系统规划与设计应遵循静态性原则。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 54, "chapter": 1, "type": "judge", "stem": "系统的开放性意味着系统与环境之间没有物质和能量交换。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 55, "chapter": 1, "type": "judge", "stem": "物流系统的功能要素不包括信息处理。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 56, "chapter": 1, "type": "judge", "stem": "物流系统规划与设计的最终成果是规划报告。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 57, "chapter": 2, "type": "single", "stem": "物流网络结构中，由点和连接这些点的线组成的，且两点之间只有一条线、线没有连成圈的简单网络结构是", "options": {"A": "点状结构", "B": "带状结构", "C": "树状结构", "D": "网状结构"}, "answer": "B"},
+{"id": 58, "chapter": 2, "type": "single", "stem": "物流网络结构中，由至少包含一个连接成圈的线组成的物流网络结构是 （）", "options": {"A": "带状结构", "B": "圈状结构", "C": "树状结构", "D": "网状结构"}, "answer": "B"},
+{"id": 59, "chapter": 2, "type": "single", "stem": "以下不属于影响选址决策外部因素的是", "options": {"A": "宏观政治及经济", "B": "基础设施及环境", "C": "企业长期发展战略", "D": "竞争对手发展情况"}, "answer": "C"},
+{"id": 60, "chapter": 2, "type": "single", "stem": "以下哪项不属于物流网络的组成部分？（ ）", "options": {"A": "物流节点", "B": "运输线路", "C": "生产设备", "D": "信息系统"}, "answer": "C"},
+{"id": 61, "chapter": 2, "type": "single", "stem": "按物流网络覆盖范围划分，不包括以下哪种类型？（ ）", "options": {"A": "区域物流网络", "B": "全国物流网络", "C": "全球物流网络", "D": "临时物流网络"}, "answer": "D"},
+{"id": 62, "chapter": 2, "type": "single", "stem": "物流网络结构中，承担货物储存、分拣、配送功能的是（ ）", "options": {"A": "运输线路", "B": "物流节点", "C": "信息平台", "D": "装卸设备"}, "answer": "B"},
+{"id": 63, "chapter": 2, "type": "single", "stem": "以下哪种物流网络结构模式适用于产品种类少、需求量大的场景？（ ）", "options": {"A": "单节点辐射模式", "B": "多节点网状模式", "C": "分层节点模式", "D": "灵活节点模式"}, "answer": "A"},
+{"id": 64, "chapter": 2, "type": "single", "stem": "物流网络规划与设计的首要原则是（ ）", "options": {"A": "成本优先原则", "B": "客户导向原则", "C": "系统优化原则", "D": "随机调整原则"}, "answer": "C"},
+{"id": 65, "chapter": 2, "type": "single", "stem": "影响物流网络节点选址的关键因素不包括（ ）", "options": {"A": "交通便利性", "B": "市场需求分布", "C": "历史文化底蕴", "D": "土地成本"}, "answer": "C"},
+{"id": 66, "chapter": 2, "type": "single", "stem": "物流网络中的 “线路” 主要指的是（ ）", "options": {"A": "仓储货架布局线路", "B": "货物运输通道", "C": "人员行走通道", "D": "信息传输通道"}, "answer": "B"},
+{"id": 67, "chapter": 2, "type": "single", "stem": "以下不属于物流网络规划与设计内容的是（ ）", "options": {"A": "节点选址", "B": "线路规划", "C": "员工绩效考核", "D": "网络结构优化"}, "answer": "C"},
+{"id": 68, "chapter": 2, "type": "single", "stem": "多节点网状物流网络结构的优势是（ ）", "options": {"A": "成本最低", "B": "灵活性强", "C": "管理最简单", "D": "建设周期最短"}, "answer": "B"},
+{"id": 69, "chapter": 2, "type": "single", "stem": "物流网络规划与设计流程的第一步是（ ）", "options": {"A": "方案评估", "B": "需求分析", "C": "方案实施", "D": "节点建设"}, "answer": "B"},
+{"id": 70, "chapter": 2, "type": "single", "stem": "以下哪种因素属于物流网络规划的外部影响因素？（ ）", "options": {"A": "企业运营成本", "B": "行业竞争格局", "C": "内部管理流程", "D": "员工技能水平"}, "answer": "B"},
+{"id": 71, "chapter": 2, "type": "single", "stem": "物流网络节点中，起到连接不同运输方式转换作用的是（ ）", "options": {"A": "仓库", "B": "配送中心", "C": "货运枢纽", "D": "零售门店"}, "answer": "C"},
+{"id": 72, "chapter": 2, "type": "single", "stem": "按物流网络功能划分，不包括以下哪种类型？（ ）", "options": {"A": "储存型物流网络", "B": "配送型物流网络", "C": "生产型物流网络", "D": "实验型物流网络"}, "answer": "D"},
+{"id": 73, "chapter": 2, "type": "single", "stem": "物流网络规划与设计中，对网络运营效率进行评估的核心指标是（ ）", "options": {"A": "节点数量", "B": "线路长度", "C": "货物周转效率", "D": "建设投资金额"}, "answer": "C"},
+{"id": 74, "chapter": 2, "type": "single", "stem": "单节点辐射物流网络结构的缺点是（ ）", "options": {"A": "覆盖范围小", "B": "成本过高", "C": "管理复杂", "D": "灵活性差"}, "answer": "D"},
+{"id": 75, "chapter": 2, "type": "single", "stem": "物流网络中的信息系统主要作用是（ ）", "options": {"A": "降低土地成本", "B": "实现货物跟踪与调度", "C": "减少运输车辆", "D": "增加仓储空间"}, "answer": "B"},
+{"id": 76, "chapter": 2, "type": "single", "stem": "以下不属于物流网络规划与设计原则的是（ ）", "options": {"A": "前瞻性原则", "B": "可行性原则", "C": "静态不变原则", "D": "经济性原则"}, "answer": "C"},
+{"id": 77, "chapter": 2, "type": "multiple", "stem": "物流网络的组成部分包括（ ）", "options": {"A": "物流节点", "B": "运输线路", "C": "信息系统", "D": "物流设备", "E": "操作人员"}, "answer": "ABCD"},
+{"id": 78, "chapter": 2, "type": "multiple", "stem": "按物流网络覆盖范围划分，主要类型有（ ）", "options": {"A": "区域物流网络", "B": "全国物流网络", "C": "全球物流网络", "D": "城市物流网络", "E": "社区物流网络"}, "answer": "ABCDE"},
+{"id": 79, "chapter": 2, "type": "multiple", "stem": "物流网络结构模式的选择需要考虑的因素有（ ）", "options": {"A": "产品特性", "B": "市场需求", "C": "成本预算", "D": "技术水平", "E": "政策环境"}, "answer": "ABCDE"},
+{"id": 80, "chapter": 2, "type": "multiple", "stem": "物流网络规划与设计的原则包括（ ）", "options": {"A": "系统优化原则", "B": "客户导向原则", "C": "经济性原则", "D": "前瞻性原则", "E": "灵活性原则"}, "answer": "ABCDE"},
+{"id": 81, "chapter": 2, "type": "multiple", "stem": "影响物流网络规划的外部因素有（ ）", "options": {"A": "政策法规", "B": "经济环境", "C": "技术发展", "D": "市场竞争", "E": "自然地理条件"}, "answer": "ABCDE"},
+{"id": 82, "chapter": 2, "type": "multiple", "stem": "物流网络节点的主要类型有（ ）", "options": {"A": "仓库", "B": "配送中心", "C": "货运枢纽", "D": "物流园区", "E": "零售网点"}, "answer": "ABCD"},
+{"id": 83, "chapter": 2, "type": "multiple", "stem": "物流网络规划与设计的核心内容包括（ ）", "options": {"A": "节点选址与布局", "B": "运输线路规划", "C": "网络结构设计", "D": "运营流程优化", "E": "人员培训计划"}, "answer": "ABCD"},
+{"id": 84, "chapter": 2, "type": "multiple", "stem": "多节点网状物流网络结构的特点有（ ）", "options": {"A": "覆盖范围广", "B": "灵活性强", "C": "抗风险能力高", "D": "管理复杂度高", "E": "建设成本低"}, "answer": "ABCD"},
+{"id": 85, "chapter": 2, "type": "multiple", "stem": "物流网络规划流程中，需求分析阶段需要收集的信息包括（ ）", "options": {"A": "货物流量流向", "B": "客户分布", "C": "运输成本", "D": "政策限制", "E": "历史销售数据"}, "answer": "ABCDE"},
+{"id": 86, "chapter": 2, "type": "multiple", "stem": "物流网络运输线路规划需要考虑的因素有（ ）", "options": {"A": "运输距离", "B": "运输成本", "C": "运输时间", "D": "线路容量", "E": "交通拥堵情况"}, "answer": "ABCDE"},
+{"id": 87, "chapter": 2, "type": "multiple", "stem": "物流网络信息系统的功能包括（ ）", "options": {"A": "货物跟踪", "B": "订单管理", "C": "库存监控", "D": "车辆调度", "E": "客户反馈"}, "answer": "ABCD"},
+{"id": 88, "chapter": 2, "type": "multiple", "stem": "物流网络规划与设计的内部影响因素有（ ）", "options": {"A": "企业战略目标", "B": "运营成本预算", "C": "技术装备水平", "D": "管理能力", "E": "员工数量"}, "answer": "ABCD"},
+{"id": 89, "chapter": 2, "type": "multiple", "stem": "分层节点物流网络结构的适用场景有（ ）", "options": {"A": "产品种类多", "B": "市场需求分散", "C": "区域差异大", "D": "订单批量小", "E": "配送时效要求高"}, "answer": "ABCDE"},
+{"id": 90, "chapter": 2, "type": "multiple", "stem": "物流网络节点选址需要评估的指标有（ ）", "options": {"A": "交通可达性", "B": "土地价格", "C": "劳动力资源", "D": "周边配套设施", "E": "环境承载力"}, "answer": "ABCDE"},
+{"id": 91, "chapter": 2, "type": "multiple", "stem": "物流网络结构优化的目标包括（ ）", "options": {"A": "提升服务水平", "B": "降低运营成本", "C": "提高运营效率", "D": "增强抗风险能力", "E": "减少节点数量"}, "answer": "ABCD"},
+{"id": 92, "chapter": 2, "type": "multiple", "stem": "物流网络规划方案评估的方法有（ ）", "options": {"A": "成本效益分析", "B": "服务水平评估", "C": "风险评估", "D": "可行性分析", "E": "市场调研分析"}, "answer": "ABCD"},
+{"id": 93, "chapter": 2, "type": "multiple", "stem": "物流网络发展的趋势包括（ ）", "options": {"A": "智能化", "B": "绿色化", "C": "一体化", "D": "分散化", "E": "数字化"}, "answer": "ABCE"},
+{"id": 94, "chapter": 2, "type": "judge", "stem": "物流网络结构是由节点和线路两个基本元素组成。", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 95, "chapter": 2, "type": "judge", "stem": "物流网络仅由物流节点和运输线路组成，不包含信息系统。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 96, "chapter": 2, "type": "judge", "stem": "单节点辐射物流网络结构适用于市场需求分散的场景。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 97, "chapter": 2, "type": "judge", "stem": "物流网络规划与设计的首要步骤是节点建设。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 98, "chapter": 2, "type": "judge", "stem": "政策法规属于影响物流网络规划的外部因素。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 99, "chapter": 2, "type": "judge", "stem": "物流节点的主要功能是实现货物的运输。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 100, "chapter": 2, "type": "judge", "stem": "多节点网状物流网络结构的抗风险能力较强。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 101, "chapter": 2, "type": "judge", "stem": "物流网络规划与设计不需要考虑前瞻性，只需满足当前需求。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 102, "chapter": 2, "type": "judge", "stem": "运输线路规划是物流网络规划与设计的核心内容之一。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 103, "chapter": 2, "type": "judge", "stem": "物流网络信息系统可以实现货物跟踪和车辆调度功能。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 104, "chapter": 2, "type": "judge", "stem": "历史文化底蕴是影响物流网络节点选址的关键因素。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 105, "chapter": 2, "type": "judge", "stem": "分层节点物流网络结构适用于产品种类多、需求分散的场景。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 106, "chapter": 2, "type": "judge", "stem": "物流网络规划方案评估只需考虑成本因素，无需关注服务水平。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 107, "chapter": 2, "type": "judge", "stem": "物流网络的发展趋势包括智能化和绿色化。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 108, "chapter": 2, "type": "judge", "stem": "物流网络规划与设计应遵循静态不变原则，避免频繁调整。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 109, "chapter": 2, "type": "judge", "stem": "货运枢纽作为物流节点，主要功能是实现不同运输方式的转换。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 110, "chapter": 2, "type": "judge", "stem": "物流网络的覆盖范围越大，运营效率越高。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 111, "chapter": 2, "type": "judge", "stem": "客户导向原则是物流网络规划与设计的重要原则之一。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 112, "chapter": 3, "type": "single", "stem": "物流节点选址问题中，最基本的一个参数是：", "options": {"A": "各个节点之间的距离", "B": "节点的大小", "C": "节点的货物量", "D": "节点的设施数量"}, "answer": "A"},
+{"id": 113, "chapter": 3, "type": "single", "stem": "物流网络系统具有的特点是：", "options": {"A": "单一性", "B": "整体性", "C": "离散性", "D": "孤立性"}, "answer": "B"},
+{"id": 114, "chapter": 3, "type": "single", "stem": "连接不同运输方式或相同运输方式为主要功能的节点是：", "options": {"A": "起点节点", "B": "中转节点", "C": "终点节点", "D": "临时节点"}, "answer": "B"},
+{"id": 115, "chapter": 3, "type": "single", "stem": "利用求平面物体重心的原理求物流系统中配送中心的方法称为：", "options": {"A": "重心法", "B": "交叉中值模型", "C": "德尔菲法", "D": "头脑风暴法"}, "answer": "A"},
+{"id": 116, "chapter": 3, "type": "single", "stem": "物流节点选址决策程序的正确顺序是：", "options": {"A": "收集资料 → 选定备选地址 → 优化备选地址 → 优化结果复查 → 确定最终方案", "B": "选定备选地址 → 收集资料 → 优化备选地址 → 优化结果复查 → 确定最终方案", "C": "收集资料 → 优化备选地址 → 选定备选地址 → 优化结果复查 → 确定最终方案", "D": "收集资料 → 选定备选地址 → 优化结果复查 → 优化备选地址 → 确定最终方案"}, "answer": "A"},
+{"id": 117, "chapter": 3, "type": "single", "stem": "Dijkstra算法是由谁提出的？", "options": {"A": "艾兹赫尔·戴克斯特拉", "B": "牛顿", "C": "欧拉", "D": "莱布尼茨"}, "answer": "A"},
+{"id": 118, "chapter": 3, "type": "single", "stem": "通过一辆卡车（或其他运输工具）把一个供应地的货物直接向多个需求地运送的方式是：", "options": {"A": "利用“送奶路线”的直送网络结构模式", "B": "通过配送中心中转的物流网络模式", "C": "“纯轴辐式”网络模式", "D": "LD-CED网络模式"}, "answer": "A"},
+{"id": 119, "chapter": 3, "type": "single", "stem": "以匿名方式通过几轮函询，征求专家们的意见的方法是：", "options": {"A": "头脑风暴法", "B": "德尔菲法", "C": "交叉中值模型", "D": "重心法"}, "answer": "B"},
+{"id": 120, "chapter": 3, "type": "single", "stem": "集合覆盖模型的主要目标是：", "options": {"A": "确保每个需求点都有多个设施覆盖", "B": "用最小数量的设施去覆盖所有的需求点", "C": "最大化设施的覆盖范围", "D": "最小化设施的运营成本"}, "answer": "B"},
+{"id": 121, "chapter": 3, "type": "single", "stem": "以下哪项不属于物流节点选址规划的核心目标？（ ）", "options": {"A": "降低运营成本", "B": "提升客户服务水平", "C": "增加节点数量", "D": "优化资源配置"}, "answer": "C"},
+{"id": 122, "chapter": 3, "type": "single", "stem": "物流节点选址规划概论中，强调选址需首先考虑的是（ ）", "options": {"A": "建筑风格", "B": "市场需求分布", "C": "员工偏好", "D": "历史建筑保护"}, "answer": "B"},
+{"id": 123, "chapter": 3, "type": "single", "stem": "以下哪种方法属于物流节点选址规划的定性分析法？（ ）", "options": {"A": "重心法", "B": "因素评分法", "C": "线性规划法", "D": "启发式算法"}, "answer": "B"},
+{"id": 124, "chapter": 3, "type": "single", "stem": "单一物流节点选址中，适用于以运输成本最小化为目标的技术方法是（ ）", "options": {"A": "加权因素法", "B": "重心法", "C": "盈亏平衡分析法", "D": "层次分析法"}, "answer": "B"},
+{"id": 125, "chapter": 3, "type": "single", "stem": "多物流节点选址规划中，用于确定最优节点数量的方法不包括（ ）", "options": {"A": "聚类分析法", "B": "成本曲线法", "C": "经验判断法", "D": "空间插值法"}, "answer": "D"},
+{"id": 126, "chapter": 3, "type": "single", "stem": "物流节点布局规划中，“邻近性原则” 的核心是（ ）", "options": {"A": "节点间距离最大化", "B": "靠近目标客户或资源产地", "C": "远离交通干线", "D": "集中在城市中心"}, "answer": "B"},
+{"id": 127, "chapter": 3, "type": "single", "stem": "以下不属于物流节点选址影响因素的是（ ）", "options": {"A": "交通便利性", "B": "土地成本", "C": "当地饮食习惯", "D": "政策支持力度"}, "answer": "C"},
+{"id": 128, "chapter": 3, "type": "single", "stem": "定性分析法中，通过对各影响因素打分并加权计算得出选址结果的是（ ）", "options": {"A": "德尔菲法", "B": "因素评分法", "C": "头脑风暴法", "D": "专家判断法"}, "answer": "B"},
+{"id": 129, "chapter": 3, "type": "single", "stem": "单一物流节点选址的重心法中，计算重心坐标主要依据的是（ ）", "options": {"A": "节点占地面积", "B": "货物运输量和距离", "C": "员工数量", "D": "仓储容量"}, "answer": "B"},
+{"id": 130, "chapter": 3, "type": "single", "stem": "多物流节点选址规划需重点平衡的是（ ）", "options": {"A": "节点规模与建设速度", "B": "运营成本与服务覆盖范围", "C": "建筑高度与土地面积", "D": "设备数量与员工技能"}, "answer": "B"},
+{"id": 131, "chapter": 3, "type": "single", "stem": "物流节点布局规划中，“适应性原则” 是指（ ）", "options": {"A": "节点布局固定不变", "B": "能适应未来市场需求变化", "C": "仅适应当前政策", "D": "只匹配单一运输方式"}, "answer": "B"},
+{"id": 132, "chapter": 3, "type": "single", "stem": "以下哪种情况更适合采用单一物流节点选址模式？（ ）", "options": {"A": "客户分布集中", "B": "客户分布分散", "C": "产品种类繁多", "D": "运输距离差异大"}, "answer": "A"},
+{"id": 133, "chapter": 3, "type": "single", "stem": "多物流节点选址的聚类分析法，核心是将（ ）的区域划分为同一节点服务范围", "options": {"A": "距离远、需求小", "B": "距离近、需求相似", "C": "距离远、需求相似", "D": "距离近、需求差异大"}, "answer": "B"},
+{"id": 134, "chapter": 3, "type": "single", "stem": "物流节点布局规划中，需避免的问题是（ ）", "options": {"A": "节点间功能互补", "B": "节点覆盖范围重叠", "C": "靠近交通枢纽", "D": "匹配区域产业需求"}, "answer": "B"},
+{"id": 135, "chapter": 3, "type": "single", "stem": "定性分析法的主要优势是（ ）", "options": {"A": "计算精度高", "B": "能考虑非量化因素", "C": "完全依赖数据", "D": "无需专家参与"}, "answer": "B"},
+{"id": 136, "chapter": 3, "type": "single", "stem": "单一物流节点选址的盈亏平衡分析法，主要用于判断选址方案的（ ）", "options": {"A": "技术可行性", "B": "经济可行性", "C": "政策合规性", "D": "环境适应性"}, "answer": "B"},
+{"id": 137, "chapter": 3, "type": "single", "stem": "多物流节点选址规划中，“服务水平约束” 通常指（ ）", "options": {"A": "运输成本上限", "B": "节点建设周期", "C": "客户订单响应时间", "D": "员工数量要求"}, "answer": "C"},
+{"id": 138, "chapter": 3, "type": "multiple", "stem": "在物流节点选址问题中，常用的技术方法有", "options": {"A": "重心法", "B": "交叉中值模型", "C": "覆盖模型", "D": "CFLP模型"}, "answer": "ABCD"},
+{"id": 139, "chapter": 3, "type": "multiple", "stem": "物流节点选址规划的定性分析法主要有：", "options": {"A": "重心法", "B": "交叉中值模型", "C": "德尔菲法", "D": "头脑风暴法"}, "answer": "CD"},
+{"id": 140, "chapter": 3, "type": "multiple", "stem": "物流节点选址规划的目标包括：", "options": {"A": "成本最优化", "B": "服务最优化", "C": "物流量最大化", "D": "发展潜力最大化", "E": "综合评价目标"}, "answer": "ABCDE"},
+{"id": 141, "chapter": 3, "type": "multiple", "stem": "物流节点选址规划的影响因素包括：", "options": {"A": "自然环境因素", "B": "经济因素", "C": "政策因素", "D": "技术因素"}, "answer": "ABCD"},
+{"id": 142, "chapter": 3, "type": "multiple", "stem": "物流节点选址规划的原则有：", "options": {"A": "统一指挥原则", "B": "合理管理幅度原则", "C": "协调原则", "D": "有效性原则", "E": "成本效益原则"}, "answer": "CDE"},
+{"id": 143, "chapter": 3, "type": "multiple", "stem": "物流战略规划中的设施选址战略包括：", "options": {"A": "确定设施的数量与规模", "B": "确定设施的地理位置", "C": "分配各设施所服务的市场范围", "D": "运输方式", "E": "运输路线"}, "answer": "ABC"},
+{"id": 144, "chapter": 3, "type": "multiple", "stem": "在选择物流节点位置时，需要考虑的自然环境因素有：", "options": {"A": "气象条件", "B": "地质条件", "C": "水文条件", "D": "地形条件"}, "answer": "ABCD"},
+{"id": 145, "chapter": 3, "type": "multiple", "stem": "在物流节点选址问题中，常用的技术方法有：", "options": {"A": "重心法", "B": "交叉中值模型", "C": "覆盖模型", "D": "CFLP模型"}, "answer": "ABCD"},
+{"id": 146, "chapter": 3, "type": "multiple", "stem": "物流节点的功能包括：", "options": {"A": "货物储存", "B": "货物分拣", "C": "货物加工", "D": "信息处理"}, "answer": "ACD"},
+{"id": 147, "chapter": 3, "type": "multiple", "stem": "物流节点选址规划的核心目标包括（ ）", "options": {"A": "降低运营成本", "B": "提升服务效率", "C": "优化资源配置", "D": "适应市场变化", "E": "增加节点数量"}, "answer": "ABCD"},
+{"id": 148, "chapter": 3, "type": "multiple", "stem": "物流节点选址的影响因素包括（ ）", "options": {"A": "交通条件", "B": "土地成本", "C": "市场需求", "D": "政策法规", "E": "环境因素"}, "answer": "ABCDE"},
+{"id": 149, "chapter": 3, "type": "multiple", "stem": "物流节点选址规划的定性分析法有（ ）", "options": {"A": "因素评分法", "B": "德尔菲法", "C": "头脑风暴法", "D": "专家判断法", "E": "重心法"}, "answer": "ABCD"},
+{"id": 150, "chapter": 3, "type": "multiple", "stem": "单一物流节点选址的技术方法适用于（ ）场景", "options": {"A": "客户集中分布", "B": "运输成本占比高", "C": "需求相对稳定", "D": "产品种类单一", "E": "客户分散分布"}, "answer": "ABCD"},
+{"id": 151, "chapter": 3, "type": "multiple", "stem": "多物流节点选址规划需考虑的因素有（ ）", "options": {"A": "节点数量", "B": "节点位置", "C": "服务范围划分", "D": "运营成本分摊", "E": "客户响应时间"}, "answer": "ABCDE"},
+{"id": 152, "chapter": 3, "type": "multiple", "stem": "物流节点布局规划的基本原则包括（ ）", "options": {"A": "系统性原则", "B": "适应性原则", "C": "经济性原则", "D": "邻近性原则", "E": "静态性原则"}, "answer": "ABCD"},
+{"id": 153, "chapter": 3, "type": "multiple", "stem": "定性分析法的局限性有（ ）", "options": {"A": "主观性较强", "B": "精度相对较低", "C": "依赖专家经验", "D": "无法考虑量化因素", "E": "计算过程复杂"}, "answer": "ABCD"},
+{"id": 154, "chapter": 3, "type": "multiple", "stem": "单一物流节点选址的重心法需输入的参数有（ ）", "options": {"A": "各需求点坐标", "B": "各需求点货物量", "C": "运输费率", "D": "节点建设成本", "E": "土地面积"}, "answer": "ABC"},
+{"id": 155, "chapter": 3, "type": "multiple", "stem": "多物流节点选址的成本曲线法，通过分析（ ）的关系确定最优节点数量", "options": {"A": "节点数量与运输成本", "B": "节点数量与建设成本", "C": "节点数量与总运营成本", "D": "节点数量与服务水平", "E": "节点数量与员工数量"}, "answer": "ABCD"},
+{"id": 156, "chapter": 3, "type": "multiple", "stem": "物流节点布局规划中，“系统性原则” 要求考虑（ ）", "options": {"A": "与区域物流网络衔接", "B": "节点间功能互补", "C": "与运输线路匹配", "D": "仅关注单个节点效益", "E": "适应产业布局"}, "answer": "ABCE"},
+{"id": 157, "chapter": 3, "type": "multiple", "stem": "物流节点选址中，政策法规因素包括（ ）", "options": {"A": "土地使用政策", "B": "税收优惠", "C": "产业扶持政策", "D": "环保要求", "E": "交通管制规定"}, "answer": "ABCDE"},
+{"id": 158, "chapter": 3, "type": "multiple", "stem": "单一物流节点选址的加权因素法，权重确定的方法有（ ）", "options": {"A": "专家打分法", "B": "层次分析法", "C": "经验判断法", "D": "随机分配法", "E": "数据统计法"}, "answer": "ABCE"},
+{"id": 159, "chapter": 3, "type": "multiple", "stem": "多物流节点选址的聚类分析法，常用的距离计算方式有（ ）", "options": {"A": "欧几里得距离", "B": "曼哈顿距离", "C": "马氏距离", "D": "时间距离", "E": "成本距离"}, "answer": "ABCDE"},
+{"id": 160, "chapter": 3, "type": "multiple", "stem": "物流节点布局规划中，需避免的问题有（ ）", "options": {"A": "覆盖范围重叠", "B": "服务盲区", "C": "与交通网络脱节", "D": "功能单一化", "E": "适应市场变化"}, "answer": "ABCD"},
+{"id": 161, "chapter": 3, "type": "multiple", "stem": "定性分析法在物流节点选址中的应用场景包括（ ）", "options": {"A": "数据不足时", "B": "需考虑非量化因素时", "C": "初步筛选选址方案时", "D": "精确计算时", "E": "快速决策时"}, "answer": "ABCE"},
+{"id": 162, "chapter": 3, "type": "multiple", "stem": "单一物流节点选址的盈亏平衡分析法，需计算的指标有（ ）", "options": {"A": "固定成本", "B": "变动成本", "C": "预期收入", "D": "盈亏平衡点", "E": "节点占地面积"}, "answer": "ABCD"},
+{"id": 163, "chapter": 3, "type": "multiple", "stem": "多物流节点选址规划的输出成果包括（ ）", "options": {"A": "节点数量", "B": "节点位置", "C": "服务范围划分", "D": "运营成本预算", "E": "建设时间表"}, "answer": "ABCDE"},
+{"id": 164, "chapter": 3, "type": "judge", "stem": "物流节点选址规划的核心目标之一是提升客户服务水平。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 165, "chapter": 3, "type": "judge", "stem": "定性分析法适用于数据充足、需精确计算的物流节点选址场景。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 166, "chapter": 3, "type": "judge", "stem": "重心法是单一物流节点选址中以运输成本最小化为目标的技术方法。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 167, "chapter": 3, "type": "judge", "stem": "物流节点布局规划的 “邻近性原则” 要求节点远离目标客户。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 168, "chapter": 3, "type": "judge", "stem": "当地饮食习惯是物流节点选址的重要影响因素。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 169, "chapter": 3, "type": "judge", "stem": "因素评分法通过对各影响因素打分加权计算选址结果，属于定性分析法。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 170, "chapter": 3, "type": "judge", "stem": "单一物流节点选址更适合客户分布分散的场景。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 171, "chapter": 3, "type": "judge", "stem": "多物流节点选址的成本曲线法，总运营成本随节点数量增加一直下降。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 172, "chapter": 3, "type": "judge", "stem": "物流节点布局规划的 “适应性原则” 要求布局能适应未来需求变化。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 173, "chapter": 3, "type": "judge", "stem": "政策法规中的税收优惠不会影响物流节点选址决策。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 174, "chapter": 3, "type": "judge", "stem": "定性分析法的主观性较强，需结合定量方法提升准确性。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 175, "chapter": 3, "type": "judge", "stem": "单一物流节点选址的重心法计算需考虑各需求点的货物运输量。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 176, "chapter": 3, "type": "judge", "stem": "多物流节点选址的聚类分析法，将距离近、需求相似的区域划分为同一服务范围。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 177, "chapter": 3, "type": "judge", "stem": "物流节点布局规划中，节点覆盖范围重叠有利于提升服务水平。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 178, "chapter": 3, "type": "judge", "stem": "盈亏平衡分析法可用于判断单一物流节点选址的经济可行性。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 179, "chapter": 4, "type": "single", "stem": "物流运输系统规划的首要原则是：", "options": {"A": "成本最小化", "B": "速度最大化", "C": "客户满意度最高", "D": "系统整体最优"}, "answer": "D"},
+{"id": 180, "chapter": 4, "type": "single", "stem": "下列哪项不是物流运输系统的主要特点？", "options": {"A": "网络化", "B": "信息化", "C": "静态化", "D": "集成化"}, "answer": "C"},
+{"id": 181, "chapter": 4, "type": "single", "stem": "在选择物流运输方式时，通常不考虑的因素是：", "options": {"A": "货物性质", "B": "运输距离", "C": "运输成本", "D": "驾驶员个人喜好"}, "answer": "D"},
+{"id": 182, "chapter": 4, "type": "single", "stem": "物流运输系统规划中，关于运输节点的规划主要关注的是：", "options": {"A": "节点数量", "B": "节点位置", "C": "节点颜色", "D": "节点大小"}, "answer": "B"},
+{"id": 183, "chapter": 4, "type": "single", "stem": "运输线路优化技术中，VRP的主要目的是：", "options": {"A": "优化车辆路径", "B": "增加运输时间", "C": "提高运输成本", "D": "降低客户满意度"}, "answer": "A"},
+{"id": 184, "chapter": 4, "type": "single", "stem": "物流运输系统的信息化主要体现在：", "options": {"A": "使用纸质单据", "B": "人工跟踪货物", "C": "实时信息共享", "D": "依赖口头沟通"}, "answer": "C"},
+{"id": 185, "chapter": 4, "type": "single", "stem": "下列哪种运输方式最灵活，能实现“门到门”服务？", "options": {"A": "铁路运输", "B": "公路运输", "C": "水路运输", "D": "航空运输"}, "answer": "B"},
+{"id": 186, "chapter": 4, "type": "single", "stem": "在进行物流运输系统规划时，对运输能力的预测通常基于：", "options": {"A": "历史数据", "B": "天气预报", "C": "驾驶员心情", "D": "政治因素"}, "answer": "A"},
+{"id": 187, "chapter": 4, "type": "single", "stem": "物流运输系统的安全性主要体现在：", "options": {"A": "货物完整性", "B": "运输速度", "C": "运输成本", "D": "运输效率"}, "answer": "A"},
+{"id": 188, "chapter": 4, "type": "single", "stem": "下列哪种方法可以用于评估不同运输方式的效率？", "options": {"A": "成本效益分析", "B": "运输时间比较", "C": "客户满意度调查", "D": "以上都是"}, "answer": "D"},
+{"id": 189, "chapter": 4, "type": "single", "stem": "在进行物流运输线路优化时，不考虑的因素是：", "options": {"A": "道路交通状况", "B": "货物重量", "C": "运输时间窗口", "D": "驾驶员个人偏好"}, "answer": "D"},
+{"id": 190, "chapter": 4, "type": "single", "stem": "下列哪种运输方式受天气影响最小？", "options": {"A": "公路运输", "B": "铁路运输", "C": "水路运输", "D": "航空运输"}, "answer": "B"},
+{"id": 191, "chapter": 4, "type": "single", "stem": "在选择物流运输方式时，对环保要求较高的企业更倾向于选择：", "options": {"A": "公路运输", "B": "铁路运输", "C": "航空运输", "D": "水路运输（尤其是内河运输）"}, "answer": "B"},
+{"id": 192, "chapter": 4, "type": "single", "stem": "物流运输系统规划中的应急预案主要应对哪些情况？", "options": {"A": "交通事故", "B": "货物丢失", "C": "自然灾害", "D": "以上都是"}, "answer": "D"},
+{"id": 193, "chapter": 4, "type": "single", "stem": "下列哪项不是物流运输系统信息化的直接结果？", "options": {"A": "运输效率提高", "B": "运输成本降低", "C": "运输时间延长", "D": "客户满意度提升"}, "answer": "C"},
+{"id": 194, "chapter": 4, "type": "single", "stem": "如果配送回路为P-B-A-P，其中PA直达距离为a，PB直达距离为b，AB直达距离为c，用节约里程法求该回路的节约里程为：", "options": {"A": "a+b-c", "B": "c-(a+b)", "C": "a+c-b", "D": "b+c-a"}, "answer": "A"},
+{"id": 195, "chapter": 4, "type": "single", "stem": "当货运汽车采用迂回运输时，在哪些情况下是合理的？", "options": {"A": "储存能力无限制", "B": "再次装卸比迂回产生的费用低", "C": "货物送达地不变", "D": "货物送达地改变且费用合理"}, "answer": "D"},
+{"id": 196, "chapter": 4, "type": "single", "stem": "以下哪项不属于物流运输系统的核心功能？（ ）", "options": {"A": "实现货物空间位移", "B": "保障货物安全", "C": "降低货物生产成本", "D": "提高物流效率"}, "answer": "C"},
+{"id": 197, "chapter": 4, "type": "single", "stem": "物流运输系统概述中，衡量运输系统效率的核心指标是（ ）", "options": {"A": "运输车辆数量", "B": "货物周转量", "C": "运输线路长度", "D": "运输人员数量"}, "answer": "B"},
+{"id": 198, "chapter": 4, "type": "single", "stem": "以下哪种运输方式的灵活性最强？（ ）", "options": {"A": "公路运输", "B": "铁路运输", "C": "水路运输", "D": "航空运输"}, "answer": "A"},
+{"id": 199, "chapter": 4, "type": "single", "stem": "物流运输方式决策中，首要考虑的因素是（ ）", "options": {"A": "运输速度", "B": "运输成本", "C": "货物特性", "D": "运输距离"}, "answer": "C"},
+{"id": 200, "chapter": 4, "type": "single", "stem": "适用于长距离、大批量、低价值货物运输的方式是（ ）", "options": {"A": "航空运输", "B": "公路运输", "C": "铁路运输", "D": "管道运输"}, "answer": "C"},
+{"id": 201, "chapter": 4, "type": "single", "stem": "物流运输路线优化技术中，用于解决单一出发地、多个目的地路线问题的方法是（ ）", "options": {"A": "最短路径法", "B": "旅行商问题解法", "C": "运输指派法", "D": "节约里程法"}, "answer": "D"},
+{"id": 202, "chapter": 4, "type": "single", "stem": "以下不属于物流运输系统构成要素的是（ ）", "options": {"A": "运输工具", "B": "运输节点", "C": "货物包装材料", "D": "运输线路"}, "answer": "C"},
+{"id": 203, "chapter": 4, "type": "single", "stem": "当货物对运输时效要求极高且价值高时，优先选择的运输方式是（ ）", "options": {"A": "水路运输", "B": "航空运输", "C": "铁路运输", "D": "公路运输"}, "answer": "B"},
+{"id": 204, "chapter": 4, "type": "single", "stem": "物流运输方式决策的定量分析方法不包括（ ）", "options": {"A": "成本比较法", "B": "加权因素法", "C": "经验判断法", "D": "效益成本分析法"}, "answer": "C"},
+{"id": 205, "chapter": 4, "type": "single", "stem": "运输路线优化中，“节约里程法” 的核心目标是（ ）", "options": {"A": "减少运输车辆数量", "B": "缩短运输总里程", "C": "降低运输人员成本", "D": "提高运输车辆载重率"}, "answer": "B"},
+{"id": 206, "chapter": 4, "type": "single", "stem": "以下哪种运输方式受自然环境影响最大？（ ）", "options": {"A": "公路运输", "B": "铁路运输", "C": "水路运输", "D": "管道运输"}, "answer": "C"},
+{"id": 207, "chapter": 4, "type": "single", "stem": "物流运输系统的 “安全性” 指标不包括（ ）", "options": {"A": "货物破损率", "B": "运输事故发生率", "C": "运输准时率", "D": "人员伤亡率"}, "answer": "C"},
+{"id": 208, "chapter": 4, "type": "single", "stem": "在运输方式决策中，若货物易腐烂变质，应重点考虑运输的（ ）", "options": {"A": "成本", "B": "速度", "C": "灵活性", "D": "载重量"}, "answer": "B"},
+{"id": 209, "chapter": 4, "type": "single", "stem": "运输路线优化的 “最短路径法” 通常采用的算法是（ ）", "options": {"A": "遗传算法", "B": "Dijkstra 算法", "C": "模拟退火算法", "D": "蚁群算法"}, "answer": "B"},
+{"id": 210, "chapter": 4, "type": "single", "stem": "以下不属于公路运输优势的是（ ）", "options": {"A": "门到门服务", "B": "运输批量大", "C": "灵活性强", "D": "短途运输成本低"}, "answer": "B"},
+{"id": 211, "chapter": 4, "type": "single", "stem": "物流运输系统规划与设计的首要步骤是（ ）", "options": {"A": "运输路线优化", "B": "运输方式选择", "C": "运输需求分析", "D": "运输节点布局"}, "answer": "C"},
+{"id": 212, "chapter": 4, "type": "single", "stem": "当运输距离在 200 公里以内，货物批量较小时，最适合的运输方式是（ ）", "options": {"A": "公路运输", "B": "铁路运输", "C": "航空运输", "D": "水路运输"}, "answer": "A"},
+{"id": 213, "chapter": 4, "type": "single", "stem": "运输路线优化中，多起点、多终点的路线问题通常采用（ ）", "options": {"A": "最短路径法", "B": "运输指派法", "C": "网络流算法", "D": "旅行商问题解法"}, "answer": "C"},
+{"id": 214, "chapter": 4, "type": "single", "stem": "以下哪种运输方式的单位运输成本最低？（ ）", "options": {"A": "航空运输", "B": "水路运输", "C": "公路运输", "D": "铁路运输"}, "answer": "B"},
+{"id": 215, "chapter": 4, "type": "single", "stem": "物流运输方式决策中，“加权因素法” 的关键是（ ）", "options": {"A": "确定各影响因素的权重", "B": "计算运输总里程", "C": "统计运输事故次数", "D": "估算运输车辆数量"}, "answer": "A"},
+{"id": 216, "chapter": 4, "type": "multiple", "stem": "物流运输系统规划与设计的主要内容包括：", "options": {"A": "运输方式选择", "B": "运输节点规划", "C": "运输线路优化", "D": "运输设备选型"}, "answer": "ABCD"},
+{"id": 217, "chapter": 4, "type": "multiple", "stem": "在选择物流运输方式时，应考虑的因素有：", "options": {"A": "货物性质", "B": "运输距离", "C": "运输成本", "D": "运输时间"}, "answer": "ABCD"},
+{"id": 218, "chapter": 4, "type": "multiple", "stem": "下列哪些属于物流运输系统的特点？", "options": {"A": "网络化", "B": "信息化", "C": "标准化", "D": "智能化"}, "answer": "ABCD"},
+{"id": 219, "chapter": 4, "type": "multiple", "stem": "物流运输系统规划的原则包括：", "options": {"A": "系统整体最优", "B": "成本效益最大化", "C": "灵活性与适应性", "D": "环保与可持续性"}, "answer": "ABCD"},
+{"id": 220, "chapter": 4, "type": "multiple", "stem": "运输线路优化技术与方法包括：", "options": {"A": "VRP（车辆路径问题）", "B": "TSP（旅行商问题）", "C": "运输网络设计", "D": "运输能力规划"}, "answer": "ABC"},
+{"id": 221, "chapter": 4, "type": "multiple", "stem": "物流运输系统信息化的实现手段包括：", "options": {"A": "物联网技术", "B": "大数据技术", "C": "云计算技术", "D": "人工智能技术"}, "answer": "ABCD"},
+{"id": 222, "chapter": 4, "type": "multiple", "stem": "在进行物流运输系统规划时，需要收集的数据包括：", "options": {"A": "历史运输数据", "B": "货物需求预测", "C": "道路交通状况", "D": "政策法规信息"}, "answer": "ABCD"},
+{"id": 223, "chapter": 4, "type": "multiple", "stem": "物流运输系统规划中的运输节点规划包括：", "options": {"A": "节点位置选择", "B": "节点规模设计", "C": "节点功能划分", "D": "节点间连接方式"}, "answer": "ABCD"},
+{"id": 224, "chapter": 4, "type": "multiple", "stem": "物流运输系统的核心功能包括（ ）", "options": {"A": "实现货物空间位移", "B": "保障货物安全", "C": "提高物流效率", "D": "降低物流成本", "E": "优化货物包装"}, "answer": "ABCD"},
+{"id": 225, "chapter": 4, "type": "multiple", "stem": "物流运输方式决策需考虑的因素有（ ）", "options": {"A": "货物特性", "B": "运输成本", "C": "运输速度", "D": "运输距离", "E": "运输安全性"}, "answer": "ABCDE"},
+{"id": 226, "chapter": 4, "type": "multiple", "stem": "以下属于物流运输系统构成要素的有（ ）", "options": {"A": "运输工具", "B": "运输线路", "C": "运输节点", "D": "运输人员", "E": "运输信息"}, "answer": "ABCDE"},
+{"id": 227, "chapter": 4, "type": "multiple", "stem": "公路运输的优势包括（ ）", "options": {"A": "灵活性强", "B": "门到门服务", "C": "短途运输成本低", "D": "运输批量大", "E": "受天气影响小"}, "answer": "ABC"},
+{"id": 228, "chapter": 4, "type": "multiple", "stem": "物流运输路线优化的常用方法有（ ）", "options": {"A": "最短路径法", "B": "节约里程法", "C": "旅行商问题解法", "D": "运输指派法", "E": "加权因素法"}, "answer": "ABCD"},
+{"id": 229, "chapter": 4, "type": "multiple", "stem": "铁路运输的适用场景包括（ ）", "options": {"A": "长距离运输", "B": "大批量货物运输", "C": "低价值货物运输", "D": "时效性要求高的货物运输", "E": "散装货物运输"}, "answer": "ABCE"},
+{"id": 230, "chapter": 4, "type": "multiple", "stem": "物流运输方式决策的定性分析方法有（ ）", "options": {"A": "经验判断法", "B": "专家咨询法", "C": "成本比较法", "D": "德尔菲法", "E": "效益成本分析法"}, "answer": "ABD"},
+{"id": 231, "chapter": 4, "type": "multiple", "stem": "运输路线优化需考虑的约束条件有（ ）", "options": {"A": "运输车辆载重限制", "B": "运输时间限制", "C": "运输路线通行限制", "D": "货物装卸时间限制", "E": "运输人员工作时间限制"}, "answer": "ABCDE"},
+{"id": 232, "chapter": 4, "type": "multiple", "stem": "航空运输的特点包括（ ）", "options": {"A": "运输速度快", "B": "单位运输成本高", "C": "运输批量小", "D": "受天气影响大", "E": "灵活性强"}, "answer": "ABCD"},
+{"id": 233, "chapter": 4, "type": "multiple", "stem": "物流运输系统效率的衡量指标有（ ）", "options": {"A": "货物周转量", "B": "运输准时率", "C": "运输车辆满载率", "D": "货物破损率", "E": "运输成本率"}, "answer": "ABCE"},
+{"id": 234, "chapter": 4, "type": "multiple", "stem": "水路运输的优势包括（ ）", "options": {"A": "单位运输成本低", "B": "运输批量大", "C": "运输速度快", "D": "适用于长距离运输", "E": "灵活性强"}, "answer": "ABD"},
+{"id": 235, "chapter": 4, "type": "multiple", "stem": "物流运输方式决策中，货物特性主要包括（ ）", "options": {"A": "货物重量", "B": "货物体积", "C": "货物价值", "D": "货物易腐性", "E": "货物危险性"}, "answer": "ABCDE"},
+{"id": 236, "chapter": 4, "type": "multiple", "stem": "运输路线优化的 “节约里程法” 适用于（ ）场景", "options": {"A": "单一出发地", "B": "多个目的地", "C": "货物批量较小", "D": "运输车辆载重固定", "E": "短途运输"}, "answer": "ABCD"},
+{"id": 237, "chapter": 4, "type": "multiple", "stem": "管道运输的适用货物类型有（ ）", "options": {"A": "原油", "B": "天然气", "C": "煤炭", "D": "水", "E": "粮食"}, "answer": "ABD"},
+{"id": 238, "chapter": 4, "type": "multiple", "stem": "物流运输系统规划与设计的原则包括（ ）", "options": {"A": "经济性原则", "B": "安全性原则", "C": "效率性原则", "D": "适应性原则", "E": "系统性原则"}, "answer": "ABCDE"},
+{"id": 239, "chapter": 4, "type": "multiple", "stem": "运输路线优化中，旅行商问题的解法包括（ ）", "options": {"A": "精确算法", "B": "启发式算法", "C": "遗传算法", "D": "模拟退火算法", "E": "最短路径法"}, "answer": "ABCD"},
+{"id": 240, "chapter": 4, "type": "multiple", "stem": "以下属于运输节点的有（ ）", "options": {"A": "货运站", "B": "港口", "C": "机场", "D": "物流园区", "E": "仓库"}, "answer": "ABCD"},
+{"id": 241, "chapter": 4, "type": "multiple", "stem": "物流运输方式决策的定量分析方法有（ ）", "options": {"A": "成本比较法", "B": "加权因素法", "C": "效益成本分析法", "D": "层次分析法", "E": "专家判断法"}, "answer": "ABCD"},
+{"id": 242, "chapter": 4, "type": "multiple", "stem": "运输路线优化对物流系统的意义包括（ ）", "options": {"A": "降低运输成本", "B": "提高运输效率", "C": "减少运输能耗", "D": "提升客户满意度", "E": "增加运输车辆数量"}, "answer": "ABCD"},
+{"id": 243, "chapter": 4, "type": "multiple", "stem": "物流运输系统的发展趋势包括（ ）", "options": {"A": "智能化", "B": "绿色化", "C": "一体化", "D": "专业化", "E": "分散化"}, "answer": "ABCD"},
+{"id": 244, "chapter": 4, "type": "judge", "stem": "物流运输系统的核心功能是实现货物的空间位移。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 245, "chapter": 4, "type": "judge", "stem": "公路运输的灵活性最强，适合所有距离的货物运输。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 246, "chapter": 4, "type": "judge", "stem": "物流运输方式决策中，货物特性是首要考虑的因素。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 247, "chapter": 4, "type": "judge", "stem": "节约里程法的核心目标是缩短运输总里程。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 248, "chapter": 4, "type": "judge", "stem": "铁路运输的单位运输成本低于公路运输。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 249, "chapter": 4, "type": "judge", "stem": "运输路线优化不需要考虑运输车辆的载重限制。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 250, "chapter": 4, "type": "judge", "stem": "航空运输受自然环境影响最小，运输准时率最高。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 251, "chapter": 4, "type": "judge", "stem": "物流运输系统的构成要素包括运输工具、运输线路和运输节点。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 252, "chapter": 4, "type": "judge", "stem": "水路运输适合运输时效性要求高的货物。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 253, "chapter": 4, "type": "judge", "stem": "运输路线优化的最短路径法通常采用 Dijkstra 算法。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 254, "chapter": 4, "type": "judge", "stem": "管道运输仅适用于运输液体货物。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 255, "chapter": 4, "type": "judge", "stem": "物流运输方式决策的定性分析方法包括经验判断法和专家咨询法。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 256, "chapter": 4, "type": "judge", "stem": "运输路线优化中，多起点、多终点的问题可采用表上作业法解决。（  ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 257, "chapter": 4, "type": "judge", "stem": "公路运输的门到门服务优势使其成为短途运输的首选方式。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 258, "chapter": 4, "type": "judge", "stem": "物流运输系统规划与设计的首要步骤是运输方式选择。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 259, "chapter": 4, "type": "judge", "stem": "运输成本是衡量物流运输系统效率的唯一指标。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 260, "chapter": 4, "type": "judge", "stem": "当货物易腐烂变质时，应优先选择航空运输或公路运输。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 261, "chapter": 4, "type": "judge", "stem": "节约里程法适用于单一出发地、多个目的地的运输路线优化。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 262, "chapter": 4, "type": "judge", "stem": "铁路运输的运输批量大于水路运输。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 263, "chapter": 4, "type": "judge", "stem": "物流运输系统的发展趋势包括智能化和绿色化。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 264, "chapter": 5, "type": "single", "stem": "关于物流现状调研应遵循的步骤，正确的是（） （1）收集原始资料与现状信息 （2）确定问题和调研目标阶段 （3）提交现状调研报告 （4）分析原始资料与现状信息 （5）制定调研计划", "options": {"A": "2-1-5-4-3", "B": "2-5-1-4-3", "C": "5-1-2-4-3", "D": "5-2-1-4-3"}, "answer": "B"},
+{"id": 265, "chapter": 5, "type": "single", "stem": "下列不属于第二手资料的是（）", "options": {"A": "福州市国民经济和社会发展统计公报", "B": "中国物流与采购联合会、中国物流学会发布的《中国物流发展报告》", "C": "上海港实地调研数据", "D": "中国出口集装箱运价指数 CCFI"}, "answer": "C"},
+{"id": 266, "chapter": 5, "type": "single", "stem": "（）是将相似的物体归为一类的各种统计和数学模型的总称。", "options": {"A": "回归", "B": "误差", "C": "聚类", "D": "集成"}, "answer": "C"},
+{"id": 267, "chapter": 5, "type": "single", "stem": "下列不是物流需求特征的有（）", "options": {"A": "空间和时间特征", "B": "规律性和不规律性", "C": "派生性和独立性", "D": "相关性和可比性"}, "answer": "D"},
+{"id": 268, "chapter": 5, "type": "single", "stem": "SWOT分析法是把分析对象的内外部环境所形成的优势、劣势、机会和威胁结合起来分析，以制定适合实际情况的经营战略和策略方法。其中，WO策略则应", "options": {"A": "依靠内部优势，利用外部机会", "B": "利用外部机会，克服内部劣势", "C": "依靠内部优势，规避外部威胁", "D": "克服内部劣势，规避外部威胁"}, "answer": "B"},
+{"id": 269, "chapter": 5, "type": "single", "stem": "以下哪项不属于物流系统现状调查的核心内容？（ ）", "options": {"A": "物流设施设备状况", "B": "历史物流需求数据", "C": "竞争对手营销策略", "D": "物流运营流程"}, "answer": "C"},
+{"id": 270, "chapter": 5, "type": "single", "stem": "物流系统现状调查中，用于收集一手数据的方法是（ ）", "options": {"A": "文献查阅法", "B": "问卷调查法", "C": "行业报告分析法", "D": "历史数据统计法"}, "answer": "B"},
+{"id": 271, "chapter": 5, "type": "single", "stem": "物流需求分析的核心是明确（ ）", "options": {"A": "物流成本构成", "B": "物流需求的规模与结构", "C": "物流设施布局", "D": "物流运输路线"}, "answer": "B"},
+{"id": 272, "chapter": 5, "type": "single", "stem": "以下哪种方法属于物流需求预测的定性方法？（ ）", "options": {"A": "回归分析法", "B": "德尔菲法", "C": "时间序列分析法", "D": "指数平滑法"}, "answer": "B"},
+{"id": 273, "chapter": 5, "type": "single", "stem": "物流系统现状调查的首要步骤是（ ）", "options": {"A": "确定调查目标", "B": "设计调查方案", "C": "收集调查数据", "D": "分析调查结果"}, "answer": "A"},
+{"id": 274, "chapter": 5, "type": "single", "stem": "物流需求按性质划分，不包括以下哪种类型？（ ）", "options": {"A": "潜在需求", "B": "实际需求", "C": "生产需求", "D": "派生需求"}, "answer": "C"},
+{"id": 275, "chapter": 5, "type": "single", "stem": "定量预测方法的核心特点是（ ）", "options": {"A": "依赖专家经验", "B": "基于历史数据计算", "C": "无需数据支撑", "D": "主观性强"}, "answer": "B"},
+{"id": 276, "chapter": 5, "type": "single", "stem": "物流系统现状调查中，“访谈法” 的优势是（ ）", "options": {"A": "成本低", "B": "覆盖面广", "C": "能深入了解细节", "D": "数据客观性强"}, "answer": "C"},
+{"id": 277, "chapter": 5, "type": "single", "stem": "以下不属于物流需求影响因素的是（ ）", "options": {"A": "区域经济发展水平", "B": "人口数量与结构", "C": "企业管理制度", "D": "产业布局"}, "answer": "C"},
+{"id": 278, "chapter": 5, "type": "single", "stem": "时间序列分析法中，用于消除随机波动的方法是（ ）", "options": {"A": "移动平均法", "B": "专家判断法", "C": "德尔菲法", "D": "头脑风暴法"}, "answer": "A"},
+{"id": 279, "chapter": 5, "type": "single", "stem": "物流系统现状调查的 “抽样调查法” 适用于（ ）场景", "options": {"A": "调查范围小", "B": "调查对象少", "C": "调查成本高", "D": "数据要求绝对精确"}, "answer": "C"},
+{"id": 280, "chapter": 5, "type": "single", "stem": "物流需求分析中，“需求结构” 主要指（ ）", "options": {"A": "需求的时间分布", "B": "不同品类货物的需求占比", "C": "需求的空间分布", "D": "需求的增长速度"}, "answer": "B"},
+{"id": 281, "chapter": 5, "type": "single", "stem": "德尔菲法的核心特征是（ ）", "options": {"A": "公开讨论", "B": "匿名反馈", "C": "一次性调查", "D": "依赖单一专家"}, "answer": "B"},
+{"id": 282, "chapter": 5, "type": "single", "stem": "回归分析法预测物流需求的关键是（ ）", "options": {"A": "确定自变量与因变量的关系", "B": "收集专家意见", "C": "分析历史数据趋势", "D": "估算运输成本"}, "answer": "A"},
+{"id": 283, "chapter": 5, "type": "single", "stem": "物流系统现状调查中，对物流运营效率的调查不包括（ ）", "options": {"A": "货物周转速度", "B": "订单响应时间", "C": "员工薪酬水平", "D": "货物破损率"}, "answer": "C"},
+{"id": 284, "chapter": 5, "type": "single", "stem": "以下属于派生需求的是（ ）", "options": {"A": "消费者对日用品的需求", "B": "电商企业对仓储空间的需求", "C": "制造商对原材料的需求", "D": "居民对交通工具的需求"}, "answer": "B"},
+{"id": 285, "chapter": 5, "type": "single", "stem": "指数平滑法中，平滑系数的取值范围是（ ）", "options": {"A": "0≤α≤1", "B": "-1≤α≤1", "C": "0", "D": "1≤α≤10"}, "answer": "A"},
+{"id": 286, "chapter": 5, "type": "single", "stem": "物流需求预测的首要步骤是（ ）", "options": {"A": "选择预测方法", "B": "确定预测目标", "C": "收集预测数据", "D": "验证预测结果"}, "answer": "B"},
+{"id": 287, "chapter": 5, "type": "single", "stem": "物流系统现状调查中，“观察法” 的局限性是（ ）", "options": {"A": "无法收集动态数据", "B": "只能收集公开数据", "C": "难以了解内在动机", "D": "成本过高"}, "answer": "C"},
+{"id": 288, "chapter": 5, "type": "single", "stem": "以下哪种定量方法适用于短期物流需求预测？（ ）", "options": {"A": "趋势外推法", "B": "回归分析法", "C": "移动平均法", "D": "德尔菲法"}, "answer": "C"},
+{"id": 289, "chapter": 5, "type": "multiple", "stem": "物流系统的现状调研主要包含物流服务需求调研和（）。", "options": {"A": "物流资源状况调研", "B": "物流服务的竞争状况调研", "C": "社会经济发展状况调研", "D": "物流技术状况调研"}, "answer": "ABCD"},
+{"id": 290, "chapter": 5, "type": "multiple", "stem": "按资料产生的范围分类，物流现状调研的基础资料可分为（）", "options": {"A": "普查资料", "B": "第一手资料", "C": "典型调查资料", "D": "重点调查资料"}, "answer": "ACD"},
+{"id": 291, "chapter": 5, "type": "multiple", "stem": "物流需求预测的原理包括（）", "options": {"A": "类推原理", "B": "惯性原理", "C": "相关原理", "D": "误差原理"}, "answer": "ABCD"},
+{"id": 292, "chapter": 5, "type": "multiple", "stem": "定性预测法是利用判断、直觉、调查或比较分析对未来做出估计的方法。下列方法适合中长期预测的定性预测法有（）", "options": {"A": "德尔菲法", "B": "小组意见法", "C": "移动平均法", "D": "综合评估法"}, "answer": "ABD"},
+{"id": 293, "chapter": 5, "type": "multiple", "stem": "物流系统现状调查的核心内容包括（ ）", "options": {"A": "物流设施设备状况", "B": "物流运营流程", "C": "物流需求数据", "D": "物流成本构成", "E": "行业竞争格局"}, "answer": "ABCDE"},
+{"id": 294, "chapter": 5, "type": "multiple", "stem": "物流系统现状调查的常用方法有（ ）", "options": {"A": "问卷调查法", "B": "访谈法", "C": "观察法", "D": "文献查阅法", "E": "抽样调查法"}, "answer": "ABCDE"},
+{"id": 295, "chapter": 5, "type": "multiple", "stem": "物流需求分析需考虑的维度包括（ ）", "options": {"A": "需求规模", "B": "需求结构", "C": "需求时间分布", "D": "需求空间分布", "E": "需求增长趋势"}, "answer": "ABCDE"},
+{"id": 296, "chapter": 5, "type": "multiple", "stem": "物流需求预测的定性方法有（ ）", "options": {"A": "德尔菲法", "B": "专家判断法", "C": "头脑风暴法", "D": "销售百分比法", "E": "趋势外推法"}, "answer": "ABCD"},
+{"id": 297, "chapter": 5, "type": "multiple", "stem": "影响物流需求的宏观因素包括（ ）", "options": {"A": "区域经济发展水平", "B": "产业结构", "C": "人口数量与分布", "D": "政策法规", "E": "技术发展水平"}, "answer": "ABCDE"},
+{"id": 298, "chapter": 5, "type": "multiple", "stem": "定量预测方法的特点包括（ ）", "options": {"A": "基于历史数据", "B": "客观性强", "C": "计算精度高", "D": "需数据支撑", "E": "适用于长期预测"}, "answer": "ABCD"},
+{"id": 299, "chapter": 5, "type": "multiple", "stem": "物流系统现状调查中，收集二手数据的途径有（ ）", "options": {"A": "行业报告", "B": "政府统计年鉴", "C": "企业财务报表", "D": "问卷调查", "E": "访谈记录"}, "answer": "ABC"},
+{"id": 300, "chapter": 5, "type": "multiple", "stem": "物流需求按时间维度划分，可分为（ ）", "options": {"A": "短期需求", "B": "中期需求", "C": "长期需求", "D": "季节性需求", "E": "突发性需求"}, "answer": "ABCDE"},
+{"id": 301, "chapter": 5, "type": "multiple", "stem": "德尔菲法的实施步骤包括（ ）", "options": {"A": "选择专家", "B": "设计调查表", "C": "匿名反馈", "D": "多轮迭代", "E": "汇总结论"}, "answer": "ABCDE"},
+{"id": 302, "chapter": 5, "type": "multiple", "stem": "时间序列分析法包括（ ）", "options": {"A": "移动平均法", "B": "指数平滑法", "C": "趋势外推法", "D": "回归分析法", "E": "专家判断法"}, "answer": "ABC"},
+{"id": 303, "chapter": 5, "type": "multiple", "stem": "物流系统现状调查的原则包括（ ）", "options": {"A": "客观性原则", "B": "全面性原则", "C": "时效性原则", "D": "经济性原则", "E": "主观性原则"}, "answer": "ABCD"},
+{"id": 304, "chapter": 5, "type": "multiple", "stem": "物流需求的特征包括（ ）", "options": {"A": "派生性", "B": "多样性", "C": "波动性", "D": "空间性", "E": "时间性"}, "answer": "ABCDE"},
+{"id": 305, "chapter": 5, "type": "multiple", "stem": "定性预测方法的适用场景包括（ ）", "options": {"A": "数据不足时", "B": "预测长期趋势时", "C": "需考虑非量化因素时", "D": "短期预测时", "E": "新业务预测时"}, "answer": "ABCE"},
+{"id": 306, "chapter": 5, "type": "multiple", "stem": "回归分析法的类型包括（ ）", "options": {"A": "一元线性回归", "B": "多元线性回归", "C": "非线性回归", "D": "时间序列回归", "E": "专家回归"}, "answer": "ABCD"},
+{"id": 307, "chapter": 5, "type": "multiple", "stem": "物流系统现状调查中，对物流服务质量的调查指标包括（ ）", "options": {"A": "订单响应时间", "B": "货物破损率", "C": "客户满意度", "D": "运输准时率", "E": "仓储空间利用率"}, "answer": "ABCD"},
+{"id": 308, "chapter": 5, "type": "multiple", "stem": "物流需求预测的步骤包括（ ）", "options": {"A": "确定预测目标", "B": "收集预测数据", "C": "选择预测方法", "D": "进行预测计算", "E": "验证预测结果"}, "answer": "ABCDE"},
+{"id": 309, "chapter": 5, "type": "multiple", "stem": "影响物流需求的微观因素包括（ ）", "options": {"A": "企业生产规模", "B": "企业库存策略", "C": "企业销售模式", "D": "客户消费习惯", "E": "企业地理位置"}, "answer": "ABCDE"},
+{"id": 310, "chapter": 5, "type": "multiple", "stem": "指数平滑法的优点包括（ ）", "options": {"A": "计算简单", "B": "对数据要求低", "C": "能反映近期趋势", "D": "适用于短期预测", "E": "无需历史数据"}, "answer": "ACD"},
+{"id": 311, "chapter": 5, "type": "multiple", "stem": "物流系统现状调查的成果包括（ ）", "options": {"A": "调查报告", "B": "数据统计表", "C": "流程图", "D": "现状分析结论", "E": "预测模型"}, "answer": "ABCD"},
+{"id": 312, "chapter": 5, "type": "multiple", "stem": "物流需求预测的作用包括（ ）", "options": {"A": "指导物流设施规划", "B": "优化物流资源配置", "C": "降低物流运营成本", "D": "提高客户服务水平", "E": "规避市场风险"}, "answer": "ABCDE"},
+{"id": 313, "chapter": 5, "type": "judge", "stem": "物流系统规划与设计方案的可行性与有效性完全依赖于现状调研中获得的基础资料的充分性和准确性。", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 314, "chapter": 5, "type": "judge", "stem": "物流系统现状调查仅需收集企业内部数据，无需关注行业数据。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 315, "chapter": 5, "type": "judge", "stem": "问卷调查法是收集一手物流需求数据的常用方法。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 316, "chapter": 5, "type": "judge", "stem": "定量预测方法适用于数据不足或新业务的需求预测。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 317, "chapter": 5, "type": "judge", "stem": "物流系统现状调查的首要步骤是收集调查数据。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 318, "chapter": 5, "type": "judge", "stem": "物流需求结构主要指不同品类货物的需求占比。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 319, "chapter": 5, "type": "judge", "stem": "移动平均法适用于消除历史数据中的随机波动，进行短期预测。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 320, "chapter": 5, "type": "judge", "stem": "观察法在物流系统现状调查中，能深入了解调查对象的内在动机。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 321, "chapter": 5, "type": "judge", "stem": "回归分析法通过分析自变量与因变量的关系进行需求预测。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 322, "chapter": 5, "type": "judge", "stem": "物流需求的时间分布仅受季节性因素影响，与其他因素无关。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 323, "chapter": 5, "type": "judge", "stem": "专家判断法属于物流需求预测的定性方法，主观性较强。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 324, "chapter": 5, "type": "judge", "stem": "物流系统现状调查的成果仅包括调查数据，不包括分析结论。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 325, "chapter": 5, "type": "judge", "stem": "指数平滑法中，平滑系数越大，对近期数据的权重越大。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 326, "chapter": 5, "type": "judge", "stem": "物流需求分析无需考虑需求的空间分布，只需关注需求规模。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 327, "chapter": 5, "type": "judge", "stem": "德尔菲法需要经过多轮专家反馈，才能得出最终预测结论。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 328, "chapter": 5, "type": "judge", "stem": "定量预测方法的精度完全取决于历史数据的准确性，与方法选择无关。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 329, "chapter": 5, "type": "judge", "stem": "物流系统现状调查中的访谈法，适用于收集大规模、标准化的数据。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 330, "chapter": 5, "type": "judge", "stem": "趋势外推法通过分析历史数据的趋势，进行长期物流需求预测。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 331, "chapter": 5, "type": "judge", "stem": "物流需求预测的结果无需验证，可直接用于物流系统规划。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 332, "chapter": 6, "type": "single", "stem": "物流园区出入口采用高架道路开口形式，下列说法错误的是", "options": {"A": "投资成本高", "B": "利于车辆快速集散", "C": "用地限制", "D": "出入口通行能力小"}, "answer": "D"},
+{"id": 333, "chapter": 6, "type": "single", "stem": "（     ）模式是指利用自然条件（如河流）或人为地把物流园区内部土地分成若干大小不一的地块。", "options": {"A": "功能区式布局模式", "B": "地块式布局模式", "C": "混合布局模式", "D": "天然布局模式"}, "answer": "B"},
+{"id": 334, "chapter": 6, "type": "single", "stem": "根据物流园区依托对象分类，不包括的是", "options": {"A": "综合服务型", "B": "货运服务型", "C": "生产服务型", "D": "装卸服务型"}, "answer": "D"},
+{"id": 335, "chapter": 6, "type": "single", "stem": "以下哪项不属于物流园区的核心功能？（ ）", "options": {"A": "货物仓储", "B": "生产制造", "C": "运输配送", "D": "信息服务"}, "answer": "B"},
+{"id": 336, "chapter": 6, "type": "single", "stem": "物流园区概述中，衡量物流园区规模的核心指标是（ ）", "options": {"A": "园区占地面积", "B": "员工数量", "C": "建筑高度", "D": "设备数量"}, "answer": "A"},
+{"id": 337, "chapter": 6, "type": "single", "stem": "物流园区规划的系统分析中，首要分析的是（ ）", "options": {"A": "园区盈利模式", "B": "区域物流需求", "C": "建筑风格", "D": "招商策略"}, "answer": "B"},
+{"id": 338, "chapter": 6, "type": "single", "stem": "以下不属于物流园区规划与设计主要内容的是（ ）", "options": {"A": "功能分区规划", "B": "交通组织规划", "C": "产品研发规划", "D": "基础设施规划"}, "answer": "C"},
+{"id": 339, "chapter": 6, "type": "single", "stem": "物流园区选址规划中，首要考虑的因素是（ ）", "options": {"A": "土地价格", "B": "交通便利性", "C": "周边居民数量", "D": "建筑成本"}, "answer": "B"},
+{"id": 340, "chapter": 6, "type": "single", "stem": "按服务范围划分，服务于区域内货物集散的物流园区属于（ ）", "options": {"A": "国际物流园区", "B": "区域物流园区", "C": "城市物流园区", "D": "产业物流园区"}, "answer": "B"},
+{"id": 341, "chapter": 6, "type": "single", "stem": "物流园区规划的系统分析中，“SWOT 分析” 不包括以下哪个维度？（ ）", "options": {"A": "优势", "B": "劣势", "C": "机会", "D": "成本"}, "answer": "D"},
+{"id": 342, "chapter": 6, "type": "single", "stem": "物流园区功能分区中，用于货物临时存储和周转的区域是（ ）", "options": {"A": "仓储区", "B": "配送区", "C": "装卸区", "D": "办公区"}, "answer": "A"},
+{"id": 343, "chapter": 6, "type": "single", "stem": "以下哪种交通方式衔接对物流园区选址影响最大？（ ）", "options": {"A": "城市公交", "B": "铁路", "C": "共享单车", "D": "步行道"}, "answer": "B"},
+{"id": 344, "chapter": 6, "type": "single", "stem": "物流园区概述中，其区别于普通仓库的关键特征是（ ）", "options": {"A": "存储容量大", "B": "功能综合化", "C": "建筑成本低", "D": "地理位置偏远"}, "answer": "B"},
+{"id": 345, "chapter": 6, "type": "single", "stem": "物流园区规划的系统分析中，对区域产业结构的分析目的是（ ）", "options": {"A": "确定园区建筑风格", "B": "匹配园区服务功能", "C": "计算员工薪酬", "D": "选择招商对象"}, "answer": "B"},
+{"id": 346, "chapter": 6, "type": "single", "stem": "物流园区基础设施规划不包括（ ）", "options": {"A": "给排水系统", "B": "电力系统", "C": "生产流水线", "D": "通信系统"}, "answer": "C"},
+{"id": 347, "chapter": 6, "type": "single", "stem": "物流园区选址中，“环境适应性” 主要考虑的是（ ）", "options": {"A": "周边商业氛围", "B": "与城市规划的契合度", "C": "员工生活便利性", "D": "园区绿化率"}, "answer": "B"},
+{"id": 348, "chapter": 6, "type": "single", "stem": "按服务产业划分，主要为汽车产业提供物流服务的园区属于（ ）", "options": {"A": "综合物流园区", "B": "产业物流园区", "C": "城市配送园区", "D": "冷链物流园区"}, "answer": "B"},
+{"id": 349, "chapter": 6, "type": "single", "stem": "物流园区规划的系统分析中，需求预测的核心是预测（ ）", "options": {"A": "园区客流量", "B": "货物吞吐量", "C": "商铺出租率", "D": "员工数量"}, "answer": "B"},
+{"id": 350, "chapter": 6, "type": "single", "stem": "物流园区交通组织规划的核心目标是（ ）", "options": {"A": "减少停车位数", "B": "实现人车分流", "C": "缩短步行距离", "D": "降低建筑密度"}, "answer": "B"},
+{"id": 351, "chapter": 6, "type": "single", "stem": "以下不属于物流园区选址禁忌的是（ ）", "options": {"A": "地质条件恶劣区域", "B": "交通枢纽周边", "C": "生态保护区", "D": "洪水高发区"}, "answer": "B"},
+{"id": 352, "chapter": 6, "type": "single", "stem": "物流园区概述中，其核心价值在于（ ）", "options": {"A": "降低土地成本", "B": "整合物流资源", "C": "增加就业岗位", "D": "提升城市形象"}, "answer": "B"},
+{"id": 353, "chapter": 6, "type": "single", "stem": "物流园区规划的系统分析中，“可行性分析” 不包括（ ）", "options": {"A": "技术可行性", "B": "经济可行性", "C": "文化可行性", "D": "政策可行性"}, "answer": "C"},
+{"id": 354, "chapter": 6, "type": "single", "stem": "物流园区功能分区规划中，需与仓储区紧密衔接的是（ ）", "options": {"A": "办公区", "B": "生活区", "C": "装卸区", "D": "商业区"}, "answer": "C"},
+{"id": 355, "chapter": 6, "type": "multiple", "stem": "我国物流园区盈利模式主要包括", "options": {"A": "土地增值收入", "B": "租赁收入", "C": "低价变卖", "D": "服务收入"}, "answer": "ABD"},
+{"id": 356, "chapter": 6, "type": "multiple", "stem": "物流园区的核心功能包括（ ）", "options": {"A": "货物仓储", "B": "运输配送", "C": "信息服务", "D": "物流增值服务", "E": "生产制造"}, "answer": "ABCD"},
+{"id": 357, "chapter": 6, "type": "multiple", "stem": "物流园区概述中，按服务范围划分的类型有（ ）", "options": {"A": "国际物流园区", "B": "区域物流园区", "C": "城市物流园区", "D": "产业物流园区", "E": "综合物流园区"}, "answer": "ABC"},
+{"id": 358, "chapter": 6, "type": "multiple", "stem": "物流园区规划的系统分析包括（ ）", "options": {"A": "需求分析", "B": "SWOT 分析", "C": "可行性分析", "D": "产业结构分析", "E": "文化分析"}, "answer": "ABCD"},
+{"id": 359, "chapter": 6, "type": "multiple", "stem": "物流园区规划与设计的主要内容包括（ ）", "options": {"A": "功能分区规划", "B": "交通组织规划", "C": "基础设施规划", "D": "景观规划", "E": "招商规划"}, "answer": "ABCD"},
+{"id": 360, "chapter": 6, "type": "multiple", "stem": "物流园区选址需考虑的交通因素包括（ ）", "options": {"A": "与高速公路衔接", "B": "与铁路货运站距离", "C": "与港口 / 机场距离", "D": "城市主干道通达性", "E": "公交站点数量"}, "answer": "ABCD"},
+{"id": 361, "chapter": 6, "type": "multiple", "stem": "物流园区的特征包括（ ）", "options": {"A": "功能综合化", "B": "资源集约化", "C": "服务专业化", "D": "布局集中化", "E": "运营市场化"}, "answer": "ABCDE"},
+{"id": 362, "chapter": 6, "type": "multiple", "stem": "物流园区规划的系统分析中，需求分析的维度包括（ ）", "options": {"A": "货物吞吐量", "B": "货物类型", "C": "运输方式需求", "D": "服务时间需求", "E": "客户类型"}, "answer": "ABCD"},
+{"id": 363, "chapter": 6, "type": "multiple", "stem": "物流园区功能分区包括（ ）", "options": {"A": "仓储区", "B": "配送区", "C": "装卸区", "D": "办公区", "E": "生活区"}, "answer": "ABCDE"},
+{"id": 364, "chapter": 6, "type": "multiple", "stem": "物流园区选址的政策因素包括（ ）", "options": {"A": "土地使用政策", "B": "税收优惠政策", "C": "产业扶持政策", "D": "环保政策", "E": "就业政策"}, "answer": "ABCD"},
+{"id": 365, "chapter": 6, "type": "multiple", "stem": "物流园区基础设施规划包括（ ）", "options": {"A": "给排水系统", "B": "电力系统", "C": "通信系统", "D": "消防系统", "E": "道路系统"}, "answer": "ABCDE"},
+{"id": 366, "chapter": 6, "type": "multiple", "stem": "物流园区规划的系统分析中，经济可行性分析需计算的指标包括（ ）", "options": {"A": "投资回报率", "B": "回收期", "C": "运营成本", "D": "收益预测", "E": "土地价格"}, "answer": "ABCD"},
+{"id": 367, "chapter": 6, "type": "multiple", "stem": "物流园区交通组织规划需考虑的内容包括（ ）", "options": {"A": "货运通道规划", "B": "人车分流设计", "C": "停车场规划", "D": "装卸作业区交通组织", "E": "步行系统规划"}, "answer": "ABCDE"},
+{"id": 368, "chapter": 6, "type": "multiple", "stem": "物流园区选址的自然环境因素包括（ ）", "options": {"A": "地质条件", "B": "气候条件", "C": "水文条件", "D": "生态环境", "E": "地形地貌"}, "answer": "ABCDE"},
+{"id": 369, "chapter": 6, "type": "multiple", "stem": "物流园区概述中，按服务产业划分的类型有（ ）", "options": {"A": "汽车物流园区", "B": "冷链物流园区", "C": "电商物流园区", "D": "区域物流园区", "E": "化工物流园区"}, "answer": "ABCE"},
+{"id": 370, "chapter": 6, "type": "multiple", "stem": "物流园区规划的系统分析中，技术可行性分析包括（ ）", "options": {"A": "设施设备技术水平", "B": "信息化技术应用", "C": "建筑技术可行性", "D": "运营管理技术", "E": "员工技能水平"}, "answer": "ABCD"},
+{"id": 371, "chapter": 6, "type": "multiple", "stem": "物流园区功能分区规划的原则包括（ ）", "options": {"A": "功能关联性", "B": "操作便利性", "C": "安全环保", "D": "空间利用效率", "E": "美观性"}, "answer": "ABCD"},
+{"id": 372, "chapter": 6, "type": "multiple", "stem": "物流园区选址需避开的区域包括（ ）", "options": {"A": "生态保护区", "B": "地质灾害高发区", "C": "城市核心商业区", "D": "洪水淹没区", "E": "交通枢纽周边"}, "answer": "ABCD"},
+{"id": 373, "chapter": 6, "type": "multiple", "stem": "物流园区的增值服务功能包括（ ）", "options": {"A": "流通加工", "B": "货物包装", "C": "物流金融", "D": "供应链管理咨询", "E": "货物运输"}, "answer": "ABCD"},
+{"id": 374, "chapter": 6, "type": "multiple", "stem": "物流园区规划的系统分析中，政策可行性分析需考虑的内容包括（ ）", "options": {"A": "城市总体规划", "B": "土地利用规划", "C": "物流产业政策", "D": "环保法规", "E": "税收政策"}, "answer": "ABCD"},
+{"id": 375, "chapter": 6, "type": "multiple", "stem": "物流园区基础设施规划的原则包括（ ）", "options": {"A": "实用性", "B": "前瞻性", "C": "经济性", "D": "安全性", "E": "兼容性"}, "answer": "ABCDE"},
+{"id": 376, "chapter": 6, "type": "judge", "stem": "物流园区最早出现在美国华盛顿，又称物流团地。", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 377, "chapter": 6, "type": "judge", "stem": "物流园区的核心功能包括生产制造，可实现产运一体化。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 378, "chapter": 6, "type": "judge", "stem": "按服务范围划分，城市物流园区主要服务于城市内货物集散。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 379, "chapter": 6, "type": "judge", "stem": "物流园区规划的系统分析中，需求分析是首要环节。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 380, "chapter": 6, "type": "judge", "stem": "物流园区规划与设计无需考虑景观规划，只需关注功能实现。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 381, "chapter": 6, "type": "judge", "stem": "交通便利性是物流园区选址的首要考虑因素。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 382, "chapter": 6, "type": "judge", "stem": "物流园区的特征之一是功能单一化，专注某一物流环节。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 383, "chapter": 6, "type": "judge", "stem": "物流园区规划的系统分析中，SWOT 分析包括优势、劣势、机会和威胁四个维度。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 384, "chapter": 6, "type": "judge", "stem": "物流园区功能分区中，仓储区应与办公区紧密衔接，方便管理。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 385, "chapter": 6, "type": "judge", "stem": "物流园区选址应优先选择生态保护区，符合绿色发展理念。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 386, "chapter": 6, "type": "judge", "stem": "物流园区基础设施规划包括给排水、电力和通信系统。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 387, "chapter": 6, "type": "judge", "stem": "物流园区规划的系统分析中，经济可行性分析无需计算投资回报率。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 388, "chapter": 6, "type": "judge", "stem": "物流园区交通组织规划的核心目标是实现人车分流，保障安全。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 389, "chapter": 6, "type": "judge", "stem": "产业物流园区主要服务于特定产业，如汽车、冷链等。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 390, "chapter": 6, "type": "judge", "stem": "物流园区选址时，土地价格是唯一决定因素，价格越低越合适。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 391, "chapter": 6, "type": "judge", "stem": "物流园区的增值服务包括流通加工和物流金融。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 392, "chapter": 6, "type": "judge", "stem": "物流园区规划的系统分析中，技术可行性分析仅关注设施设备技术水平。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 393, "chapter": 6, "type": "judge", "stem": "物流园区功能分区规划需遵循功能关联性原则，减少货物搬运距离。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 394, "chapter": 6, "type": "judge", "stem": "物流园区概述中，其核心价值在于整合物流资源，提升运营效率。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 395, "chapter": 6, "type": "judge", "stem": "物流园区规划的系统分析中，政策可行性分析无需参考城市总体规划。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 396, "chapter": 6, "type": "judge", "stem": "物流园区基础设施规划应具备前瞻性，满足未来发展需求。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 397, "chapter": 7, "type": "single", "stem": "下列有关系统布置设计SLP的基本要素，正确的是", "options": {"A": "产品Q", "B": "辅助服务T", "C": "工艺路线R", "D": "产量P"}, "answer": "C"},
+{"id": 398, "chapter": 7, "type": "single", "stem": "下图中部门1和部门3的关系为", "options": {"A": "A", "B": "E", "C": "I", "D": "O"}, "answer": "C"},
+{"id": 399, "chapter": 7, "type": "single", "stem": "以下哪项不属于物流配送中心的核心功能？（ ）", "options": {"A": "货物存储", "B": "订单处理", "C": "生产加工", "D": "分拣配货"}, "answer": "C"},
+{"id": 400, "chapter": 7, "type": "single", "stem": "物流配送中心概述中，按服务对象划分，主要为连锁超市服务的配送中心属于（ ）", "options": {"A": "供应商型配送中心", "B": "零售商型配送中心", "C": "第三方配送中心", "D": "制造商型配送中心"}, "answer": "B"},
+{"id": 401, "chapter": 7, "type": "single", "stem": "EIQ 分析中，“E” 指的是（ ）", "options": {"A": "订单数量", "B": "货物种类", "C": "订单条目", "D": "货物数量"}, "answer": "C"},
+{"id": 402, "chapter": 7, "type": "single", "stem": "物流配送中心选址规划中，首要考虑的因素是（ ）", "options": {"A": "土地租金", "B": "靠近目标客户群", "C": "建筑外观", "D": "员工住宿便利性"}, "answer": "B"},
+{"id": 403, "chapter": 7, "type": "single", "stem": "确定物流配送中心规模时，核心依据是（ ）", "options": {"A": "投资预算", "B": "历史订单数据与需求预测", "C": "周边竞品数量", "D": "土地面积"}, "answer": "B"},
+{"id": 404, "chapter": 7, "type": "single", "stem": "物流配送中心功能区布局规划中，需位于中心位置且便于衔接各功能区的是（ ）", "options": {"A": "存储区", "B": "分拣区", "C": "装卸区", "D": "办公区"}, "answer": "B"},
+{"id": 405, "chapter": 7, "type": "single", "stem": "系统布置方法（SLP）的核心步骤是（ ）", "options": {"A": "确定各区域面积", "B": "分析各区域相互关系", "C": "绘制建筑图纸", "D": "计算投资成本"}, "answer": "B"},
+{"id": 406, "chapter": 7, "type": "single", "stem": "EIQ 分析中，用于分析订单出货频率的指标是（ ）", "options": {"A": "EN", "B": "EQ", "C": "IQ", "D": "IK"}, "answer": "D"},
+{"id": 407, "chapter": 7, "type": "single", "stem": "以下不属于物流配送中心选址禁忌区域的是（ ）", "options": {"A": "交通拥堵核心区", "B": "城市物流规划园区内", "C": "地质灾害高发区", "D": "环保敏感区"}, "answer": "B"},
+{"id": 408, "chapter": 7, "type": "single", "stem": "物流配送中心规模确定中，存储区面积计算需考虑的关键因素是（ ）", "options": {"A": "货物周转率与安全库存", "B": "员工数量", "C": "运输车辆吨位", "D": "办公设备数量"}, "answer": "A"},
+{"id": 409, "chapter": 7, "type": "single", "stem": "物流配送中心功能区中，专门用于处理退货货物的区域是（ ）", "options": {"A": "分拣区", "B": "退货处理区", "C": "存储区", "D": "配货区"}, "answer": "B"},
+{"id": 410, "chapter": 7, "type": "single", "stem": "系统布置方法（SLP）中，用于表示区域间相互关系密切程度的是（ ）", "options": {"A": "面积比例", "B": "关系等级", "C": "人员配置", "D": "设备数量"}, "answer": "B"},
+{"id": 411, "chapter": 7, "type": "single", "stem": "物流配送中心概述中，其与普通仓库的本质区别在于（ ）", "options": {"A": "存储容量更大", "B": "具备订单处理与分拣配货功能", "C": "占地面积更广", "D": "建筑成本更低"}, "answer": "B"},
+{"id": 412, "chapter": 7, "type": "single", "stem": "物流资料收集中，不属于定量资料的是（ ）", "options": {"A": "订单量", "B": "货物重量", "C": "客户满意度", "D": "配送距离"}, "answer": "C"},
+{"id": 413, "chapter": 7, "type": "single", "stem": "物流配送中心选址的定量分析方法不包括（ ）", "options": {"A": "重心法", "B": "因素评分法", "C": "经验判断法", "D": "成本比较法"}, "answer": "C"},
+{"id": 414, "chapter": 7, "type": "single", "stem": "物流配送中心规模确定中，分拣区规模需与（ ）相匹配", "options": {"A": "订单处理量与分拣效率", "B": "存储货物种类", "C": "装卸车辆数量", "D": "办公人员数量"}, "answer": "A"},
+{"id": 415, "chapter": 7, "type": "single", "stem": "物流配送中心功能区布局规划的首要原则是（ ）", "options": {"A": "美观性原则", "B": "流程顺畅性原则", "C": "成本最低原则", "D": "规模最大原则"}, "answer": "B"},
+{"id": 416, "chapter": 7, "type": "single", "stem": "系统布置方法（SLP）的最终成果是（ ）", "options": {"A": "投资预算表", "B": "区域布局图", "C": "人员配置表", "D": "设备采购清单"}, "answer": "B"},
+{"id": 417, "chapter": 7, "type": "single", "stem": "EIQ 分析的主要目的是（ ）", "options": {"A": "确定配送中心建筑风格", "B": "优化配送中心功能布局与作业流程", "C": "计算员工薪酬", "D": "选择配送车辆类型"}, "answer": "B"},
+{"id": 418, "chapter": 7, "type": "single", "stem": "物流配送中心选址中，“交通便利性” 主要体现在（ ）", "options": {"A": "靠近居民区", "B": "靠近学校", "C": "靠近高速公路、主干道等交通枢纽", "D": "靠近商业区"}, "answer": "C"},
+{"id": 419, "chapter": 7, "type": "multiple", "stem": "下列关于物流从至表，说法正确的是", "options": {"A": "物流从至表也称为流量矩阵", "B": "逆向物流表示在从至表的右上方", "C": "从至表中的物流量无法判断方向", "D": "从至表左上角到右下角的对角线上值为0"}, "answer": "AD"},
+{"id": 420, "chapter": 7, "type": "multiple", "stem": "系统布置设计SLP的基本流程包括", "options": {"A": "分析", "B": "组合", "C": "选择", "D": "寻优"}, "answer": "ACD"},
+{"id": 421, "chapter": 7, "type": "multiple", "stem": "物流配送中心的核心功能包括（ ）", "options": {"A": "货物存储", "B": "订单处理", "C": "分拣配货", "D": "配送运输", "E": "生产加工"}, "answer": "ABCD"},
+{"id": 422, "chapter": 7, "type": "multiple", "stem": "物流配送中心概述中，按运营主体划分的类型有（ ）", "options": {"A": "制造商型配送中心", "B": "零售商型配送中心", "C": "第三方配送中心", "D": "区域型配送中心", "E": "城市型配送中心"}, "answer": "ABC"},
+{"id": 423, "chapter": 7, "type": "multiple", "stem": "EIQ 分析的核心指标包括（ ）", "options": {"A": "EQ（订单量）", "B": "IQ（货物品项量）", "C": "EN（订单条目数）", "D": "IK（货物品项出货次数）", "E": "EK（订单货品种类数）"}, "answer": "ABCDE"},
+{"id": 424, "chapter": 7, "type": "multiple", "stem": "物流配送中心选址需考虑的因素包括（ ）", "options": {"A": "交通便利性", "B": "目标客户分布", "C": "土地成本", "D": "政策法规", "E": "自然环境"}, "answer": "ABCDE"},
+{"id": 425, "chapter": 7, "type": "multiple", "stem": "物流配送中心规模确定需考虑的维度包括（ ）", "options": {"A": "存储规模", "B": "分拣规模", "C": "装卸规模", "D": "办公规模", "E": "生活设施规模"}, "answer": "ABCD"},
+{"id": 426, "chapter": 7, "type": "multiple", "stem": "物流配送中心的功能区包括（ ）", "options": {"A": "存储区", "B": "分拣区", "C": "装卸区", "D": "订单处理区", "E": "退货处理区"}, "answer": "ABCDE"},
+{"id": 427, "chapter": 7, "type": "multiple", "stem": "系统布置方法（SLP）的分析步骤包括（ ）", "options": {"A": "物流分析", "B": "作业单位相互关系分析", "C": "区域面积确定", "D": "布局方案设计", "E": "方案评价与选择"}, "answer": "ABCDE"},
+{"id": 428, "chapter": 7, "type": "multiple", "stem": "物流资料收集的原则包括（ ）", "options": {"A": "准确性原则", "B": "完整性原则", "C": "时效性原则", "D": "经济性原则", "E": "主观性原则"}, "answer": "ABCD"},
+{"id": 429, "chapter": 7, "type": "multiple", "stem": "物流配送中心选址的定性分析方法有（ ）", "options": {"A": "经验判断法", "B": "专家咨询法", "C": "德尔菲法", "D": "重心法", "E": "因素评分法"}, "answer": "ABC"},
+{"id": 430, "chapter": 7, "type": "multiple", "stem": "影响物流配送中心规模的因素包括（ ）", "options": {"A": "需求预测", "B": "作业效率", "C": "存储策略", "D": "设备技术水平", "E": "投资预算"}, "answer": "ABCDE"},
+{"id": 431, "chapter": 7, "type": "multiple", "stem": "物流配送中心功能区布局规划的原则包括（ ）", "options": {"A": "流程顺畅性原则", "B": "功能关联性原则", "C": "空间利用效率原则", "D": "安全环保原则", "E": "灵活性原则"}, "answer": "ABCDE"},
+{"id": 432, "chapter": 7, "type": "multiple", "stem": "系统布置方法（SLP）中，作业单位相互关系分析的依据包括（ ）", "options": {"A": "物流强度", "B": "作业流程", "C": "管理需求", "D": "安全要求", "E": "员工偏好"}, "answer": "ABCD"},
+{"id": 433, "chapter": 7, "type": "multiple", "stem": "物流配送中心概述中，按服务范围划分的类型有（ ）", "options": {"A": "城市型配送中心", "B": "区域型配送中心", "C": "全国型配送中心", "D": "零售商型配送中心", "E": "国际型配送中心"}, "answer": "ABCE"},
+{"id": 434, "chapter": 7, "type": "multiple", "stem": "物流资料收集的途径包括（ ）", "options": {"A": "企业内部数据统计", "B": "客户调研", "C": "行业报告", "D": "实地观测", "E": "专家访谈"}, "answer": "ABCD"},
+{"id": 435, "chapter": 7, "type": "multiple", "stem": "物流配送中心选址的定量分析方法包括（ ）", "options": {"A": "重心法", "B": "成本比较法", "C": "因素评分法", "D": "聚类分析法", "E": "回归分析法"}, "answer": "ABCD"},
+{"id": 436, "chapter": 7, "type": "multiple", "stem": "物流配送中心存储区规模确定需考虑的因素包括（ ）", "options": {"A": "货物库存量", "B": "货物存储方式（货架、堆垛等）", "C": "货物周转率", "D": "安全库存水平", "E": "货物价值"}, "answer": "ABCD"},
+{"id": 437, "chapter": 7, "type": "multiple", "stem": "物流配送中心功能区之间的关联性体现在（ ）", "options": {"A": "存储区与分拣区紧密衔接", "B": "分拣区与配货区紧密衔接", "C": "配货区与装卸区紧密衔接", "D": "办公区与生活区分隔", "E": "退货处理区与存储区合理衔接"}, "answer": "ABCE"},
+{"id": 438, "chapter": 7, "type": "multiple", "stem": "系统布置方法（SLP）的优势包括（ ）", "options": {"A": "系统性强", "B": "逻辑性清晰", "C": "兼顾定性与定量分析", "D": "可操作性强", "E": "完全依赖主观判断"}, "answer": "ABCD"},
+{"id": 439, "chapter": 7, "type": "multiple", "stem": "EIQ 分析的应用场景包括（ ）", "options": {"A": "配送中心功能布局优化", "B": "作业流程设计", "C": "设备选型", "D": "人员配置", "E": "建筑外观设计"}, "answer": "ABCD"},
+{"id": 440, "chapter": 7, "type": "multiple", "stem": "物流配送中心选址需避开的区域包括（ ）", "options": {"A": "交通拥堵核心区", "B": "地质灾害高发区", "C": "环保敏感区", "D": "城市物流规划禁止区域", "E": "靠近交通枢纽区域"}, "answer": "ABCD"},
+{"id": 441, "chapter": 7, "type": "judge", "stem": "配送中心的特点是以配送为主、储存为辅，重点为特定客户提供服务。", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 442, "chapter": 7, "type": "judge", "stem": "物流配送中心的核心功能包括生产加工，可实现产配一体化。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 443, "chapter": 7, "type": "judge", "stem": "按运营主体划分，第三方配送中心是由非货物供需双方的第三方企业运营的配送中心。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 444, "chapter": 7, "type": "judge", "stem": "EIQ 分析中，EQ 指的是每个订单的货物品项数量。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 445, "chapter": 7, "type": "judge", "stem": "物流配送中心选址首要考虑土地成本，成本越低越合适。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 446, "chapter": 7, "type": "judge", "stem": "物流配送中心规模确定的核心依据是历史订单数据与未来需求预测。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 447, "chapter": 7, "type": "judge", "stem": "物流配送中心功能区布局规划无需考虑流程顺畅性，只需关注空间利用率。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 448, "chapter": 7, "type": "judge", "stem": "系统布置方法（SLP）的核心是分析各作业单位之间的相互关系。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 449, "chapter": 7, "type": "judge", "stem": "物流资料收集仅需收集定量资料，定性资料无参考价值。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 450, "chapter": 7, "type": "judge", "stem": "重心法是物流配送中心选址的定量分析方法之一，适用于以运输成本最小化为目标的选址。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 451, "chapter": 7, "type": "judge", "stem": "物流配送中心存储区规模仅需考虑货物库存量，无需考虑存储方式。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 452, "chapter": 7, "type": "judge", "stem": "物流配送中心与普通仓库的本质区别在于具备订单处理与分拣配货功能。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 453, "chapter": 7, "type": "judge", "stem": "EIQ 分析的主要目的是优化配送中心的建筑外观设计。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 454, "chapter": 7, "type": "judge", "stem": "物流配送中心选址的因素评分法属于定性分析方法。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 455, "chapter": 7, "type": "judge", "stem": "物流配送中心分拣区规模需与订单处理量和分拣效率相匹配。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 456, "chapter": 7, "type": "judge", "stem": "系统布置方法（SLP）的最终成果是区域布局图。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 457, "chapter": 7, "type": "judge", "stem": "物流配送中心按服务范围划分，可分为城市型、区域型和全国型配送中心。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 458, "chapter": 7, "type": "judge", "stem": "物流配送中心选址中，交通便利性主要体现在靠近居民区。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 459, "chapter": 7, "type": "judge", "stem": "EIQ 分析中的 IK 指标指的是货物品项的出货次数。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 460, "chapter": 7, "type": "judge", "stem": "物流配送中心功能区布局规划的首要原则是美观性原则。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 461, "chapter": 7, "type": "judge", "stem": "物流配送中心规模确定无需考虑投资预算，只需满足需求即可。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 462, "chapter": 7, "type": "judge", "stem": "系统布置方法（SLP）的最终成果是区域布局图。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 463, "chapter": 7, "type": "judge", "stem": "物流配送中心按服务范围划分，可分为城市型、区域型和全国型配送中心。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 464, "chapter": 7, "type": "judge", "stem": "物流配送中心选址中，交通便利性主要体现在靠近居民区。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 465, "chapter": 7, "type": "judge", "stem": "EIQ 分析中的 IK 指标指的是货物品项的出货次数。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 466, "chapter": 7, "type": "judge", "stem": "物流配送中心功能区布局规划的首要原则是美观性原则。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 467, "chapter": 7, "type": "judge", "stem": "物流配送中心规模确定无需考虑投资预算，只需满足需求即可。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 468, "chapter": 8, "type": "single", "stem": "层次分析法中，依据以下哪个步骤比较几个因素之间的相对重要性（       ）", "options": {"A": "建立递阶层次结构", "B": "构造判断矩阵", "C": "一致性检验", "D": "层次总排序权重计算"}, "answer": "B"},
+{"id": 469, "chapter": 8, "type": "single", "stem": "①建立层次结构图、②构造判断矩阵、③一致性检验、④单排序权重计算、⑤层次总排序权重计算，层次分析法的正确步骤是（）", "options": {"A": "①②③④⑤", "B": "①③②④⑤", "C": "①②④③⑤", "D": "①④②③⑤"}, "answer": "C"},
+{"id": 470, "chapter": 8, "type": "single", "stem": "层评价指标体系确立的原则不包括（）", "options": {"A": "系统性", "B": "可测性", "C": "单一性", "D": "简易性"}, "answer": "C"},
+{"id": 471, "chapter": 8, "type": "single", "stem": "A=(0.8，0.5，0.3），R=(0.4，0.7，0.5），则B=A*R为模糊关系的合成运算结果是", "options": {"A": "0.8", "B": "0.5", "C": "0.3", "D": "0.4"}, "answer": "B"},
+{"id": 472, "chapter": 8, "type": "single", "stem": "关于物流现状调研应遵循的步骤，正确的是 （1）收集原始资料与现状信息； （2）确定问题和调研目标阶段； （3）提交现状调研报告； （4）分析原始资料与现状信息； （5）制定调研计划", "options": {"A": "2-1-5-4-3", "B": "2-5-1-4-3", "C": "5-1-2-4-3", "D": "5-2-1-4-3"}, "answer": "B"},
+{"id": 473, "chapter": 8, "type": "single", "stem": "层次分析法中表示解决问题对象的是", "options": {"A": "管理层", "B": "目标层", "C": "判断层", "D": "方案层"}, "answer": "B"},
+{"id": 474, "chapter": 8, "type": "single", "stem": "根据物流园区依托对象分类，不包括的是", "options": {"A": "综合服务型", "B": "货运服务型", "C": "生产服务型", "D": "装卸服务型"}, "answer": "D"},
+{"id": 475, "chapter": 8, "type": "single", "stem": "①建立层次结构图、②构造判断矩阵、③一致性检验、④单排序权重计算、⑤层次总排序权重计算，层次分析法的正确步骤是", "options": {"A": "①③②④⑤", "B": "①②③④⑤", "C": "①②④③⑤", "D": "①④②③⑤"}, "answer": "B"},
+{"id": 476, "chapter": 8, "type": "single", "stem": "物流系统评价的核心目的是（ ）", "options": {"A": "优化物流设施布局", "B": "判断系统是否达到预期目标", "C": "降低物流成本", "D": "提高运输效率"}, "answer": "B"},
+{"id": 477, "chapter": 8, "type": "single", "stem": "以下不属于物流系统评价基本原则的是（ ）", "options": {"A": "客观性原则", "B": "主观性原则", "C": "系统性原则", "D": "可操作性原则"}, "answer": "B"},
+{"id": 478, "chapter": 8, "type": "single", "stem": "物流系统评价指标体系中，反映物流服务水平的指标属于（ ）", "options": {"A": "技术指标", "B": "经济指标", "C": "服务指标", "D": "环境指标"}, "answer": "C"},
+{"id": 479, "chapter": 8, "type": "single", "stem": "下列哪项属于物流系统经济指标（ ）", "options": {"A": "订单响应时间", "B": "物流成本利润率", "C": "货物破损率", "D": "碳排放量"}, "answer": "B"},
+{"id": 480, "chapter": 8, "type": "single", "stem": "物流系统评价中，将定性指标转化为定量指标的常用方法是（ ）", "options": {"A": "层次分析法", "B": "模糊综合评价法", "C": "德尔菲法", "D": "功效系数法"}, "answer": "B"},
+{"id": 481, "chapter": 8, "type": "single", "stem": "层次分析法的核心是（ ）", "options": {"A": "确定评价指标权重", "B": "计算综合得分", "C": "划分评价等级", "D": "收集评价数据"}, "answer": "A"},
+{"id": 482, "chapter": 8, "type": "single", "stem": "适用于多目标、多因素、难以定量描述的物流系统评价方法是（ ）", "options": {"A": "数据包络分析法", "B": "模糊综合评价法", "C": "成本效益分析法", "D": "统计分析法"}, "answer": "B"},
+{"id": 483, "chapter": 8, "type": "single", "stem": "物流系统评价指标体系构建的首要步骤是（ ）", "options": {"A": "筛选指标", "B": "确定评价目标", "C": "指标量化", "D": "权重确定"}, "answer": "B"},
+{"id": 484, "chapter": 8, "type": "single", "stem": "反映物流系统资源利用效率的指标属于（ ）", "options": {"A": "技术指标", "B": "效率指标", "C": "环境指标", "D": "安全指标"}, "answer": "B"},
+{"id": 485, "chapter": 8, "type": "single", "stem": "成本效益分析法中，评价核心是（ ）", "options": {"A": "成本总额", "B": "效益总额", "C": "成本效益比", "D": "投资回收期"}, "answer": "C"},
+{"id": 486, "chapter": 8, "type": "single", "stem": "下列哪项属于物流系统技术指标（ ）", "options": {"A": "库存周转率", "B": "运输设备完好率", "C": "客户满意度", "D": "物流能耗"}, "answer": "B"},
+{"id": 487, "chapter": 8, "type": "single", "stem": "德尔菲法的主要特点是（ ）", "options": {"A": "公开讨论", "B": "匿名反馈", "C": "现场投票", "D": "专家集会"}, "answer": "B"},
+{"id": 488, "chapter": 8, "type": "single", "stem": "物流系统评价中，定量评价与定性评价的关系是（ ）", "options": {"A": "相互排斥", "B": "定量为主定性为辅", "C": "定性为主定量为辅", "D": "相互补充"}, "answer": "D"},
+{"id": 489, "chapter": 8, "type": "single", "stem": "数据包络分析法主要用于评价物流系统的（ ）", "options": {"A": "盈利能力", "B": "技术效率", "C": "服务质量", "D": "环境影响"}, "answer": "B"},
+{"id": 490, "chapter": 8, "type": "single", "stem": "物流系统评价指标的选取应遵循（ ）", "options": {"A": "越多越好", "B": "越少越好", "C": "必要且充分", "D": "随机选取"}, "answer": "C"},
+{"id": 491, "chapter": 8, "type": "single", "stem": "反映物流系统对环境影响的指标是（ ）", "options": {"A": "物流成本", "B": "碳排放量", "C": "订单完成率", "D": "仓库利用率"}, "answer": "B"},
+{"id": 492, "chapter": 8, "type": "single", "stem": "模糊综合评价法中，确定指标权重的常用方法是（ ）", "options": {"A": "头脑风暴法", "B": "层次分析法", "C": "因果分析法", "D": "SWOT 分析法"}, "answer": "B"},
+{"id": 493, "chapter": 8, "type": "single", "stem": "物流系统评价的一般流程是（ ）", "options": {"A": "确定目标→构建指标体系→选择方法→实施评价→得出结论", "B": "构建指标体系→确定目标→选择方法→实施评价→得出结论", "C": "选择方法→确定目标→构建指标体系→实施评价→得出结论", "D": "实施评价→确定目标→构建指标体系→选择方法→得出结论"}, "answer": "A"},
+{"id": 494, "chapter": 8, "type": "single", "stem": "下列哪项不属于物流系统服务指标（ ）", "options": {"A": "配送准时率", "B": "货物完好率", "C": "物流设施投资", "D": "客户投诉率"}, "answer": "C"},
+{"id": 495, "chapter": 8, "type": "single", "stem": "统计分析法在物流系统评价中主要用于（ ）", "options": {"A": "指标权重确定", "B": "数据整理与分析", "C": "评价等级划分", "D": "专家意见收集"}, "answer": "B"},
+{"id": 496, "chapter": 8, "type": "multiple", "stem": "评价指标从经济角度可分为效益型指标和成本型指标，属于效益型指标的有（     ）", "options": {"A": "利润率", "B": "货物完好率", "C": "物流配送时间", "D": "客户满意率"}, "answer": "ABD"},
+{"id": 497, "chapter": 8, "type": "multiple", "stem": "下列物流系统评价方法中属于定量方法的有", "options": {"A": "德尔菲法", "B": "主成分分析法", "C": "数据包络法", "D": "头脑风暴法"}, "answer": "BC"},
+{"id": 498, "chapter": 8, "type": "multiple", "stem": "下列物流系统评价方法中属于定量方法的有", "options": {"A": "德尔菲法", "B": "主成分分析法", "C": "数据包络法", "D": "头脑风暴法"}, "answer": "BC"},
+{"id": 499, "chapter": 8, "type": "multiple", "stem": "下列常用于物流系统评价的方法的有", "options": {"A": "层次分析法", "B": "头脑风暴法", "C": "主成分分析法", "D": "数据包络法"}, "answer": "ABCD"},
+{"id": 500, "chapter": 8, "type": "multiple", "stem": "物流系统评价的基本原则包括（ ）", "options": {"A": "客观性原则", "B": "系统性原则", "C": "可操作性原则", "D": "动态性原则", "E": "主观性原则"}, "answer": "ABCD"},
+{"id": 501, "chapter": 8, "type": "multiple", "stem": "物流系统评价指标体系的构成包括（ ）", "options": {"A": "经济指标", "B": "技术指标", "C": "服务指标", "D": "环境指标", "E": "安全指标"}, "answer": "ABCDE"},
+{"id": 502, "chapter": 8, "type": "multiple", "stem": "属于物流系统经济指标的有（ ）", "options": {"A": "物流成本", "B": "投资回报率", "C": "库存周转率", "D": "物流利润", "E": "运输效率"}, "answer": "ABD"},
+{"id": 503, "chapter": 8, "type": "multiple", "stem": "模糊综合评价法的实施步骤包括（ ）", "options": {"A": "确定评价对象", "B": "构建指标体系", "C": "确定权重向量", "D": "建立模糊评价矩阵", "E": "计算综合评价结果"}, "answer": "ABCDE"},
+{"id": 504, "chapter": 8, "type": "multiple", "stem": "层次分析法的基本步骤有（ ）", "options": {"A": "建立层次结构模型", "B": "构造判断矩阵", "C": "一致性检验", "D": "计算权重", "E": "模糊矩阵运算"}, "answer": "ABCD"},
+{"id": 505, "chapter": 8, "type": "multiple", "stem": "物流系统技术指标主要反映（ ）", "options": {"A": "设备技术水平", "B": "工艺先进性", "C": "操作熟练度", "D": "资源利用率", "E": "服务满意度"}, "answer": "ABCD"},
+{"id": 506, "chapter": 8, "type": "multiple", "stem": "适用于物流系统多目标评价的方法有（ ）", "options": {"A": "层次分析法", "B": "模糊综合评价法", "C": "成本效益分析法", "D": "数据包络分析法", "E": "统计分析法"}, "answer": "ABD"},
+{"id": 507, "chapter": 8, "type": "multiple", "stem": "物流系统服务指标应包括（ ）", "options": {"A": "配送准时率", "B": "客户满意度", "C": "订单响应时间", "D": "货物破损率", "E": "物流成本"}, "answer": "ABCD"},
+{"id": 508, "chapter": 8, "type": "multiple", "stem": "德尔菲法的实施过程包括（ ）", "options": {"A": "选择专家", "B": "设计问卷", "C": "匿名反馈", "D": "多轮迭代", "E": "现场辩论"}, "answer": "ABCD"},
+{"id": 509, "chapter": 8, "type": "multiple", "stem": "物流系统环境指标主要关注（ ）", "options": {"A": "能耗水平", "B": "污染物排放", "C": "资源回收利用率", "D": "运输效率", "E": "库存水平"}, "answer": "ABC"},
+{"id": 510, "chapter": 8, "type": "multiple", "stem": "数据包络分析法的优点包括（ ）", "options": {"A": "无需确定指标权重", "B": "可处理多输入多输出问题", "C": "评价结果客观", "D": "计算简单", "E": "适用范围广"}, "answer": "ABCE"},
+{"id": 511, "chapter": 8, "type": "multiple", "stem": "物流系统评价指标筛选的方法有（ ）", "options": {"A": "专家咨询法", "B": "相关性分析", "C": "主成分分析法", "D": "随机抽样法", "E": "经验判断法"}, "answer": "ABCE"},
+{"id": 512, "chapter": 8, "type": "multiple", "stem": "成本效益分析法的应用前提包括（ ）", "options": {"A": "成本可量化", "B": "效益可量化", "C": "目标单一", "D": "时间周期明确", "E": "数据充分"}, "answer": "ABDE"},
+{"id": 513, "chapter": 8, "type": "multiple", "stem": "物流系统安全指标包括（ ）", "options": {"A": "货物安全率", "B": "人员安全事故率", "C": "设备故障发生率", "D": "信息安全水平", "E": "客户投诉率"}, "answer": "ABCD"},
+{"id": 514, "chapter": 8, "type": "multiple", "stem": "定性评价方法的特点有（ ）", "options": {"A": "主观性较强", "B": "适用于难以量化的指标", "C": "依赖专家经验", "D": "结果精确", "E": "操作简单"}, "answer": "ABCE"},
+{"id": 515, "chapter": 8, "type": "multiple", "stem": "物流系统评价的动态性原则要求（ ）", "options": {"A": "指标体系可调整", "B": "评价方法可更新", "C": "定期开展评价", "D": "固定评价标准", "E": "适应系统变化"}, "answer": "ABCE"},
+{"id": 516, "chapter": 8, "type": "multiple", "stem": "属于物流系统效率指标的有（ ）", "options": {"A": "库存周转率", "B": "运输装载率", "C": "仓库利用率", "D": "订单处理效率", "E": "投资回报率"}, "answer": "ABCD"},
+{"id": 517, "chapter": 8, "type": "multiple", "stem": "模糊综合评价法的适用场景包括（ ）", "options": {"A": "指标模糊难以量化", "B": "多因素影响评价对象", "C": "追求精确数值结果", "D": "需综合专家意见", "E": "单一目标评价"}, "answer": "ABD"},
+{"id": 518, "chapter": 8, "type": "multiple", "stem": "物流系统评价报告应包含的内容有（ ）", "options": {"A": "评价目的", "B": "评价方法", "C": "指标体系", "D": "评价结果", "E": "改进建议"}, "answer": "ABCDE"},
+{"id": 519, "chapter": 8, "type": "multiple", "stem": "定量评价方法的优势在于（ ）", "options": {"A": "结果客观", "B": "可比性强", "C": "数据支撑充分", "D": "不受主观影响", "E": "适用范围广"}, "answer": "ABC"},
+{"id": 520, "chapter": 8, "type": "judge", "stem": "极差变换公式是解决成本型评价指标标准化处理问题。", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 521, "chapter": 8, "type": "judge", "stem": "层次分析法一致性检验CR<0.1时，说明评价结果不符合预期要求。", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 522, "chapter": 8, "type": "judge", "stem": "层次分析法进行一致性检验，CI=0代表判断矩阵具有完全一致性。", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 523, "chapter": 8, "type": "judge", "stem": "物流系统评价的核心是对系统性能做出全面判断。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 524, "chapter": 8, "type": "judge", "stem": "物流系统评价指标体系越复杂越好，能全面反映系统状况。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 525, "chapter": 8, "type": "judge", "stem": "层次分析法可用于确定评价指标的权重。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 526, "chapter": 8, "type": "judge", "stem": "模糊综合评价法主要用于处理确定性问题。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 527, "chapter": 8, "type": "judge", "stem": "物流系统经济指标仅关注物流成本，不考虑效益。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 528, "chapter": 8, "type": "judge", "stem": "德尔菲法是一种匿名的专家咨询法。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 529, "chapter": 8, "type": "judge", "stem": "数据包络分析法主要用于评价系统的盈利能力。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 530, "chapter": 8, "type": "judge", "stem": "物流系统服务指标反映了系统满足客户需求的能力。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 531, "chapter": 8, "type": "judge", "stem": "定性评价方法完全依赖专家主观判断，无实际意义。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 532, "chapter": 8, "type": "judge", "stem": "物流系统环境指标主要关注物流活动对生态环境的影响。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 533, "chapter": 8, "type": "judge", "stem": "成本效益分析法中，成本效益比越大，系统越优。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 534, "chapter": 8, "type": "judge", "stem": "物流系统评价的客观性原则要求评价过程不受主观因素影响。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 535, "chapter": 8, "type": "judge", "stem": "技术指标是物流系统评价中最重要的指标类型。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 536, "chapter": 8, "type": "judge", "stem": "物流系统评价指标的选取应遵循必要且充分的原则。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 537, "chapter": 8, "type": "judge", "stem": "统计分析法可用于物流系统评价中的数据整理与分析。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 538, "chapter": 8, "type": "judge", "stem": "模糊综合评价法的评价结果是一个精确的数值。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 539, "chapter": 8, "type": "judge", "stem": "物流系统评价的动态性原则要求评价标准一成不变。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 540, "chapter": 8, "type": "judge", "stem": "物流系统安全指标包括货物安全和人员安全等方面。（ ）", "options": {"A": "对", "B": "错"}, "answer": "A"},
+{"id": 541, "chapter": 8, "type": "judge", "stem": "多目标评价方法无法应用于物流系统评价。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"},
+{"id": 542, "chapter": 8, "type": "judge", "stem": "物流系统评价报告无需提出改进建议，只需呈现评价结果。（ ）", "options": {"A": "对", "B": "错"}, "answer": "B"}
+]
+</script>
+<script>
+/* ============================================================
+   期末刷题 · 应用逻辑
+   - 延迟判分：答题过程中不计算、不显示对错与标准答案
+   - 判题规则：单选 / 判断须与标准答案完全一致；多选须字母集合完全一致（少选、错选、多选均判错）
+   - 错题本：仅本轮有效；开始新一轮练习时清空；错题重做时做对移除、做错保留
+   ============================================================ */
+(function () {
+  'use strict';
+
+  /* ---------- 配置（课程名仅用于显示） ---------- */
+  var CONFIG = { courseName: '物流系统' };
+
+  /* ---------- 常量与工具 ---------- */
+  var TYPE_LABEL = { single: '单选题', multiple: '多选题', judge: '判断题' };
+  var TYPE_SHORT = { single: '单选', multiple: '多选', judge: '判断' };
+  var TYPE_ORDER = ['single', 'multiple', 'judge'];
+  var VIEWS = ['home', 'select', 'quiz', 'result'];
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function chapterName(ch) { return '第 ' + ch + ' 章'; }
+  function normalizeType(t) {
+    var s = String(t == null ? '' : t).trim().toLowerCase();
+    if (s === 'multiple' || s === 'multi' || s === 'checkbox' || s.indexOf('多') >= 0) return 'multiple';
+    if (s === 'judge' || s === 'bool' || s === 'boolean' || s === 'truefalse' || s.indexOf('判') >= 0 || s.indexOf('对错') >= 0) return 'judge';
+    return 'single';
+  }
+  function normalizeAnswer(a) {
+    return String(a == null ? '' : a).toUpperCase().replace(/[^A-Z]/g, '').split('').sort().join('');
+  }
+  function svg(inner, fill) {
+    return '<svg viewBox="0 0 24 24" fill="' + (fill || 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+  }
+  var DOTS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">';
+  [6, 12, 18].forEach(function (y) { [6, 12, 18].forEach(function (x) { DOTS += '<circle cx="' + x + '" cy="' + y + '" r="2"/>'; }); });
+  DOTS += '</svg>';
+  var ICONS = {
+    back: svg('<path d="M15 5l-7 7 7 7"/>'),
+    chevron: svg('<path d="M9 5l7 7-7 7"/>'),
+    flag: svg('<path d="M5 21V4"/><path d="M5 4h12l-2.4 4L17 12H5"/>'),
+    flagFill: svg('<path d="M5 21V4"/><path d="M5 4h12l-2.4 4L17 12H5z" fill="currentColor"/>'),
+    grid: DOTS,
+    close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+    check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+    cross: svg('<path d="M6 6l12 12M18 6L6 18"/>')
+  };
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function scrollTop() { window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); }
+
+  /* ---------- 题库加载与归一化 ---------- */
+  function loadBank() {
+    var el = $('question-bank');
+    var raw = [];
+    try { raw = JSON.parse(el.textContent); } catch (e) { raw = []; }
+    if (!Array.isArray(raw)) raw = [];
+    return raw.map(function (q, i) {
+      q = (q && typeof q === 'object') ? q : {};
+      var type = normalizeType(q.type);
+      var options = q.options;
+      if (Array.isArray(options)) {
+        options = {};
+        q.options.forEach(function (v, k) { options[String.fromCharCode(65 + k)] = v; });
+      }
+      if (!options || typeof options !== 'object') options = {};
+      if (type === 'judge' && Object.keys(options).length === 0) options = { A: '对', B: '错' };
+      var n = Number(q.id);
+      return {
+        id: (Number.isFinite(n) && n > 0) ? n : i + 1,
+        chapter: Number(q.chapter) || 0,
+        type: type,
+        stem: String(q.stem == null ? '' : q.stem),
+        options: options,
+        keys: Object.keys(options).sort(),
+        answer: normalizeAnswer(q.answer)
+      };
+    });
+  }
+  var BANK = loadBank();
+  var BY_ID = new Map();
+  BANK.forEach(function (q) { BY_ID.set(q.id, q); });
+  var CHAPTERS = BANK.map(function (q) { return q.chapter; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
+  var STATS = { total: BANK.length, chapter: {}, type: { single: 0, multiple: 0, judge: 0 } };
+  BANK.forEach(function (q) {
+    STATS.type[q.type] += 1;
+    var c = STATS.chapter[q.chapter] || (STATS.chapter[q.chapter] = { total: 0, single: 0, multiple: 0, judge: 0 });
+    c.total += 1;
+    c[q.type] += 1;
+  });
+
+  /* ---------- 状态 ---------- */
+  var state = {
+    view: 'home',
+    selectMode: null,
+    wrong: new Set(),   // 本轮错题本：题号集合
+    batch: null,        // { kind, modeLabel, scope, ids, index, answers: Map(id->字母串), marks: Set(id), graded }
+    filter: 'all',
+    sheetOpen: false,
+    dialogOpen: false
+  };
+  var dialogDone = null;
+
+  /* ---------- 视图切换 ---------- */
+  function showView(name) {
+    state.view = name;
+    VIEWS.forEach(function (v) { $('view-' + v).hidden = (v !== name); });
+    var hasTop = name !== 'home';
+    var hasBottom = name === 'quiz' || name === 'result';
+    $('topbar').hidden = !hasTop;
+    $('bottombar').hidden = !hasBottom;
+    $('progress').hidden = name !== 'quiz';
+    document.body.classList.toggle('has-topbar', hasTop);
+    document.body.classList.toggle('has-bottombar', hasBottom);
+    window.scrollTo(0, 0);
+  }
+  function setTopbar(title, right) {
+    $('topbar-title').textContent = title;
+    $('topbar-right').innerHTML = right || '';
+  }
+
+  /* ---------- 首页 ---------- */
+  function wrongChips() {
+    var groups = {};
+    state.wrong.forEach(function (id) {
+      var q = BY_ID.get(id);
+      if (!q) return;
+      groups[q.chapter] = (groups[q.chapter] || 0) + 1;
+    });
+    return Object.keys(groups).sort(function (a, b) { return a - b; }).map(function (ch) {
+      return '<span class="chip">' + chapterName(ch) + ' <b>' + groups[ch] + '</b></span>';
+    }).join('');
+  }
+  function renderHome() {
+    var s = STATS;
+    $('home-sub').textContent = s.total
+      ? CONFIG.courseName + ' · 共 ' + s.total + ' 题 · ' + CHAPTERS.length + ' 章 · 单选 ' + s.type.single + ' / 多选 ' + s.type.multiple + ' / 判断 ' + s.type.judge
+      : '题库为空或格式有误，请检查页面底部内嵌的题库 JSON。';
+    var wb = $('home-wrongbook');
+    wb.hidden = state.wrong.size === 0;
+    if (!wb.hidden) {
+      $('home-wrong-count').textContent = state.wrong.size + ' 题';
+      $('home-wrong-chips').innerHTML = wrongChips();
+    }
+  }
+  function goHome() {
+    state.batch = null;
+    renderHome();
+    showView('home');
+  }
+
+  /* ---------- 选择章节 / 题型 ---------- */
+  function rowHtml(attrs, title, sub) {
+    return '<button type="button" class="row" ' + attrs + '><span class="row-body"><span class="row-title">' + title +
+      '</span><span class="row-sub">' + sub + '</span></span>' + ICONS.chevron + '</button>';
+  }
+  function openSelect(mode) {
+    state.selectMode = mode;
+    var isChapter = mode === 'chapter';
+    $('select-title').textContent = isChapter ? '章节练习' : '题型练习';
+    $('select-sub').textContent = isChapter ? '选择要练习的章节，或全部章节混合' : '选择题型，跨章节练习';
+    var html = '';
+    if (isChapter) {
+      CHAPTERS.forEach(function (ch) {
+        var c = STATS.chapter[ch];
+        html += rowHtml('data-ch="' + ch + '"', chapterName(ch), c.total + ' 题 · 单选 ' + c.single + ' / 多选 ' + c.multiple + ' / 判断 ' + c.judge);
+      });
+      html += rowHtml('data-ch="all"', '全部章节混合', '共 ' + STATS.total + ' 题 · ' + chapterName(CHAPTERS[0]) + '至' + chapterName(CHAPTERS[CHAPTERS.length - 1]));
+    } else {
+      TYPE_ORDER.forEach(function (t) {
+        html += rowHtml('data-type="' + t + '"', TYPE_LABEL[t], '共 ' + STATS.type[t] + ' 题 · 跨章节');
+      });
+      html += rowHtml('data-type="all"', '全部题型', '共 ' + STATS.total + ' 题 · 单选 / 多选 / 判断混合');
+    }
+    $('select-list').innerHTML = html;
+    setTopbar(isChapter ? '章节练习' : '题型练习', '');
+    showView('select');
+  }
+  function idsBy(predicate) { return BANK.filter(predicate).map(function (q) { return q.id; }); }
+  function pickChapter(ch) {
+    var all = ch === 'all';
+    startPractice(idsBy(function (q) { return all || q.chapter === Number(ch); }),
+      '章节练习', all ? '全部章节混合' : chapterName(Number(ch)));
+  }
+  function pickType(t) {
+    var all = t === 'all';
+    startPractice(idsBy(function (q) { return all || q.type === t; }),
+      '题型练习', all ? '全部题型' : TYPE_LABEL[t]);
+  }
+
+  /* ---------- 批次 ---------- */
+  function startPractice(ids, modeLabel, scope) {
+    state.wrong = new Set();              // 新一轮练习：清空错题本
+    startBatch(ids, 'normal', { modeLabel: modeLabel, scope: scope });
+  }
+  function startBatch(ids, kind, meta) {
+    state.batch = {
+      kind: kind, modeLabel: meta.modeLabel, scope: meta.scope,
+      ids: ids, index: 0, answers: new Map(), marks: new Set(), graded: null
+    };
+    state.filter = 'all';
+    showView('quiz');
+    renderQuiz(true);
+  }
+  function startRedo() {
+    var ids = Array.from(state.wrong).sort(function (a, b) { return a - b; });
+    if (!ids.length) return;
+    startBatch(ids, 'redo', { modeLabel: '错题重做', scope: '本轮错题 ' + ids.length + ' 题' });
+  }
+  function currentId() { var b = state.batch; return b.ids[b.index]; }
+
+  /* ---------- 答题页 ---------- */
+  function renderQuiz(animate) {
+    var b = state.batch, q = BY_ID.get(currentId()), n = b.ids.length;
+    var sel = b.answers.get(q.id) || '';
+    var marked = b.marks.has(q.id);
+
+    setTopbar(b.modeLabel + ' · ' + b.scope,
+      '<span class="stat" title="当前题序 / 总题数">' + (b.index + 1) + ' / ' + n + '</span>' +
+      '<span class="stat mark" title="已标记数量">' + ICONS.flag + b.marks.size + '</span>' +
+      '<button type="button" class="icon-btn" id="btn-sheet" aria-label="答题卡" title="答题卡">' + ICONS.grid + '</button>');
+    $('btn-sheet').onclick = openSheet;
+    $('progress-fill').style.width = ((b.index + 1) / n * 100) + '%';
+
+    var opts = '';
+    if (q.type === 'judge') {
+      opts = '<div class="judge-opts" role="radiogroup" aria-label="选项">' + ['A', 'B'].map(function (k) {
+        var label = q.options[k] || (k === 'A' ? '对' : '错');
+        return '<button type="button" class="judge-opt" role="radio" data-key="' + k + '" aria-checked="' + (sel === k) + '">' + esc(label) + '</button>';
+      }).join('') + '</div>';
+    } else {
+      var multi = q.type === 'multiple';
+      opts = '<div class="opts" role="' + (multi ? 'group' : 'radiogroup') + '" aria-label="选项' + (multi ? '（可多选）' : '') + '">' +
+        q.keys.map(function (k) {
+          return '<button type="button" class="opt ' + q.type + '" role="' + (multi ? 'checkbox' : 'radio') + '" data-key="' + k +
+            '" aria-checked="' + (sel.indexOf(k) >= 0) + '"><span class="opt-key">' + k + '</span><span class="opt-text">' + esc(q.options[k]) + '</span></button>';
+        }).join('') + '</div>';
+    }
+
+    $('question').innerHTML = '<div class="q-wrap"' + (animate ? '' : ' style="animation:none"') + '>' +
+      '<div class="q-index" aria-hidden="true">' + (b.index + 1) + '</div>' +
+      '<div class="q-meta"><span class="q-type">' + TYPE_LABEL[q.type] + '</span><span>' + chapterName(q.chapter) +
+      '</span><span>题号 ' + q.id + '</span>' + (marked ? '<span class="pill mark">已标记 · 不确定</span>' : '') + '</div>' +
+      '<h2 class="q-stem">' + esc(q.stem) + '</h2>' + opts + '</div>';
+
+    renderBottomQuiz();
+    if (state.sheetOpen) renderSheet();
+  }
+  function renderBottomQuiz() {
+    var b = state.batch, marked = b.marks.has(currentId());
+    $('bottombar-inner').innerHTML =
+      '<button type="button" class="btn" id="btn-prev"' + (b.index === 0 ? ' disabled' : '') + ' title="上一题（←）">上一题</button>' +
+      '<button type="button" class="btn' + (marked ? ' marked' : '') + '" id="btn-mark" aria-pressed="' + marked + '" title="标记 / 取消标记本题（M）">' +
+        (marked ? ICONS.flagFill : ICONS.flag) + '<span>' + (marked ? '已标记' : '标记') + '</span></button>' +
+      '<button type="button" class="btn" id="btn-next"' + (b.index >= b.ids.length - 1 ? ' disabled' : '') + ' title="下一题（→）">下一题</button>' +
+      '<button type="button" class="btn primary" id="btn-submit" title="提交本批次，统一判分">提交批次</button>';
+    $('btn-prev').onclick = function () { go(-1); };
+    $('btn-next').onclick = function () { go(1); };
+    $('btn-mark').onclick = toggleMark;
+    $('btn-submit').onclick = requestSubmit;
+  }
+  function choose(key) {
+    var b = state.batch, q = BY_ID.get(currentId());
+    if (q.keys.indexOf(key) < 0) return;
+    if (q.type === 'multiple') {
+      var set = new Set(b.answers.get(q.id) || '');
+      if (set.has(key)) set.delete(key); else set.add(key);
+      var next = Array.from(set).sort().join('');
+      if (next) b.answers.set(q.id, next); else b.answers.delete(q.id);
+    } else {
+      b.answers.set(q.id, key);
+    }
+    var cur = b.answers.get(q.id) || '';
+    $('question').querySelectorAll('button[data-key]').forEach(function (el) {
+      el.setAttribute('aria-checked', String(cur.indexOf(el.dataset.key) >= 0));
+    });
+    if (state.sheetOpen) renderSheet();
+  }
+  function toggleMark() {
+    var b = state.batch, id = currentId();
+    if (b.marks.has(id)) b.marks.delete(id); else b.marks.add(id);
+    renderQuiz(false);
+  }
+  function go(delta) {
+    var b = state.batch, i = b.index + delta;
+    if (i < 0 || i >= b.ids.length) return;
+    b.index = i;
+    renderQuiz(true);
+    scrollTop();
+  }
+
+  /* ---------- 答题卡（只显示已答 / 未答 / 标记状态，不含判分） ---------- */
+  function openSheet() {
+    state.sheetOpen = true;
+    $('sheet-overlay').hidden = false;
+    renderSheet();
+    $('sheet-close').focus();
+  }
+  function closeSheet() {
+    state.sheetOpen = false;
+    $('sheet-overlay').hidden = true;
+  }
+  function renderSheet() {
+    var b = state.batch, answered = b.answers.size;
+    $('sheet-stats').textContent = '已答 ' + answered + ' · 未答 ' + (b.ids.length - answered) + ' · 标记 ' + b.marks.size;
+    $('sheet-grid').innerHTML = b.ids.map(function (id, i) {
+      var ans = b.answers.has(id), mk = b.marks.has(id);
+      return '<button type="button" class="cell' + (ans ? ' ans' : '') + (mk ? ' mk' : '') + (i === b.index ? ' cur' : '') +
+        '" data-i="' + i + '" aria-label="第 ' + (i + 1) + ' 题，' + (ans ? '已答' : '未答') + (mk ? '，已标记' : '') + '">' + (i + 1) + '</button>';
+    }).join('');
+  }
+
+  /* ---------- 提交与判分（仅在提交后执行） ---------- */
+  function isCorrect(q, mine) {
+    return mine === q.answer;   // 字母串均已排序去重，多选必须完全一致
+  }
+  function requestSubmit() {
+    var b = state.batch;
+    var unanswered = b.ids.length - b.answers.size;
+    var body = unanswered
+      ? '还有 ' + unanswered + ' 题未作答，未作答的题将判为错误。确定提交本批次吗？'
+      : '本批次 ' + b.ids.length + ' 题已全部作答。确定提交并查看判分结果吗？';
+    dialog({ title: '提交批次', body: body, ok: '确定提交', cancel: '继续答题' }).then(function (yes) {
+      if (yes) gradeBatch();
+    });
+  }
+  function gradeBatch() {
+    var b = state.batch;
+    b.graded = b.ids.map(function (id) {
+      var q = BY_ID.get(id), mine = b.answers.get(id) || '';
+      var ok = isCorrect(q, mine);
+      if (ok) state.wrong.delete(id); else state.wrong.add(id);   // 做对移除，做错保留
+      return { id: id, mine: mine, ok: ok, marked: b.marks.has(id) };
+    });
+    state.filter = 'all';
+    showView('result');
+    renderResult();
+  }
+
+  /* ---------- 结果页 ---------- */
+  function formatAnswer(q, letters) {
+    if (!letters) return '';
+    if (q.type === 'judge') return Array.from(letters).map(function (k) { return q.options[k] || k; }).join('');
+    return letters;
+  }
+  function resultItem(x) {
+    var q = BY_ID.get(x.id);
+    var isJudge = q.type === 'judge';
+    var mine = x.mine ? formatAnswer(q, x.mine) : '未作答';
+    var std = formatAnswer(q, q.answer) || q.answer;
+    var opts = '';
+    if (!isJudge) {
+      opts = '<div class="res-opts" hidden>' + q.keys.map(function (k) {
+        var isStd = q.answer.indexOf(k) >= 0, isMine = x.mine.indexOf(k) >= 0;
+        return '<div class="res-opt ' + q.type + (isStd ? ' std' : '') + (isMine ? ' mine' : '') + '"><span class="k">' + k + '</span><span>' + esc(q.options[k]) + '</span></div>';
+      }).join('') + '</div>';
+    }
+    return '<article class="res-item ' + (x.ok ? 'ok' : 'bad') + (isJudge ? '' : ' expandable') + '" id="res-' + x.id + '" data-id="' + x.id + '">' +
+      '<div class="res-head"><span class="id">#' + x.id + '</span><span>' + TYPE_SHORT[q.type] + ' · ' + chapterName(q.chapter) + '</span>' +
+      (x.marked ? '<span class="pill mark">标记</span>' : '') +
+      '<span class="res-verdict">' + (x.ok ? ICONS.check + ' 正确' : ICONS.cross + ' 错误') + '</span></div>' +
+      '<div class="res-stem">' + esc(q.stem) + '</div>' +
+      '<div class="res-ans"><span>我的答案<b class="' + (x.ok ? '' : 'bad') + '">' + esc(mine) + '</b></span>' +
+      '<span>标准答案<b class="std">' + esc(std) + '</b></span>' +
+      (isJudge ? '' : '<span class="res-toggle">' + ICONS.chevron + '</span>') + '</div>' + opts + '</article>';
+  }
+  function renderResult() {
+    var b = state.batch, g = b.graded;
+    var correct = g.filter(function (x) { return x.ok; }).length;
+    var wrongN = g.length - correct;
+    var unanswered = g.filter(function (x) { return !x.mine; }).length;
+    var markedList = g.filter(function (x) { return x.marked; });
+    var pct = g.length ? (correct / g.length * 100).toFixed(1) : '0.0';
+
+    setTopbar(b.modeLabel + ' · ' + b.scope, '');
+    var markedHtml = markedList.length
+      ? '<div class="chips">' + markedList.map(function (x) {
+          return '<button type="button" class="chip ' + (x.ok ? 'ok' : 'bad') + '" data-goto="' + x.id + '">#' + x.id + ' ' + (x.ok ? ICONS.check + ' 正确' : ICONS.cross + ' 错误') + '</button>';
+        }).join('') + '</div>'
+      : '<p class="empty">本批次没有标记题。</p>';
+    var wrongHtml = state.wrong.size
+      ? '<div class="chips">' + wrongChips() + '</div>'
+      : '<p class="empty">本轮错题本为空。</p>';
+
+    $('result').innerHTML =
+      '<div class="score"><div class="score-main"><span class="score-num">' + correct + '</span><span class="score-den">/ ' + g.length + ' 题正确</span></div>' +
+      '<div class="score-sub">正确率 ' + pct + '% · 错误 ' + wrongN + ' · 未作答 ' + unanswered + ' · 标记 ' + markedList.length + '</div></div>' +
+      '<section class="block"><h3>本批次标记题 <span>' + markedList.length + ' 题</span></h3>' + markedHtml + '</section>' +
+      '<section class="block"><h3>本轮错题本 <span>' + state.wrong.size + ' 题 · 按章节</span></h3>' + wrongHtml +
+      '<p class="hint">错题重做：做对移除，做错保留。开始新一轮练习时自动清空。</p></section>' +
+      '<div class="filters">' + [['all', '全部', g.length], ['wrong', '错题', wrongN], ['marked', '标记题', markedList.length]].map(function (f) {
+        return '<button type="button" class="fchip' + (state.filter === f[0] ? ' on' : '') + '" data-filter="' + f[0] + '">' + f[1] + ' ' + f[2] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="res-list">' + g.map(resultItem).join('') + '</div>';
+
+    $('bottombar-inner').innerHTML =
+      '<button type="button" class="btn primary" id="btn-redo"' + (state.wrong.size ? '' : ' disabled') + '>只做错题（' + state.wrong.size + '）</button>' +
+      '<button type="button" class="btn" id="btn-home">返回首页</button>';
+    $('btn-redo').onclick = startRedo;
+    $('btn-home').onclick = goHome;
+    applyFilter();
+  }
+  function applyFilter() {
+    var graded = state.batch.graded;
+    var byId = new Map();
+    graded.forEach(function (x) { byId.set(x.id, x); });
+    $('result').querySelectorAll('.res-item').forEach(function (el) {
+      var x = byId.get(Number(el.dataset.id));
+      var show = state.filter === 'all' || (state.filter === 'wrong' && !x.ok) || (state.filter === 'marked' && x.marked);
+      el.hidden = !show;
+    });
+    $('result').querySelectorAll('.fchip').forEach(function (el) {
+      el.classList.toggle('on', el.dataset.filter === state.filter);
+    });
+  }
+  function jumpTo(id) {
+    state.filter = 'all';
+    applyFilter();
+    var el = $('res-' + id);
+    if (!el) return;
+    var opts = el.querySelector('.res-opts');
+    if (opts) { opts.hidden = false; el.classList.add('open'); }
+    el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    el.classList.remove('flash');
+    void el.offsetWidth;
+    el.classList.add('flash');
+  }
+
+  /* ---------- 弹窗 ---------- */
+  function dialog(opts) {
+    return new Promise(function (resolve) {
+      state.dialogOpen = true;
+      $('dialog-title').textContent = opts.title;
+      $('dialog-body').textContent = opts.body;
+      var ok = $('dialog-ok'), cancel = $('dialog-cancel');
+      ok.textContent = opts.ok;
+      cancel.textContent = opts.cancel;
+      ok.classList.toggle('danger', !!opts.danger);
+      ok.classList.toggle('primary', !opts.danger);
+      $('dialog-overlay').hidden = false;
+      cancel.focus();
+      function done(value) {
+        state.dialogOpen = false;
+        dialogDone = null;
+        $('dialog-overlay').hidden = true;
+        ok.onclick = cancel.onclick = $('dialog-overlay').onclick = null;
+        resolve(value);
+      }
+      dialogDone = done;
+      ok.onclick = function () { done(true); };
+      cancel.onclick = function () { done(false); };
+      $('dialog-overlay').onclick = function (e) { if (e.target === e.currentTarget) done(false); };
+    });
+  }
+
+  /* ---------- 事件绑定 ---------- */
+  $('btn-back').innerHTML = ICONS.back;
+  $('sheet-close').innerHTML = ICONS.close;
+  document.querySelectorAll('.entry').forEach(function (el) {
+    el.insertAdjacentHTML('beforeend', ICONS.chevron);
+    el.onclick = function () { openSelect(el.dataset.mode); };
+  });
+  $('select-list').addEventListener('click', function (e) {
+    var r = e.target.closest('.row');
+    if (!r) return;
+    if (r.dataset.ch !== undefined) pickChapter(r.dataset.ch);
+    else pickType(r.dataset.type);
+  });
+  $('home-btn-redo').onclick = startRedo;
+  $('question').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-key]');
+    if (btn) choose(btn.dataset.key);
+  });
+  $('sheet-grid').addEventListener('click', function (e) {
+    var c = e.target.closest('.cell');
+    if (!c) return;
+    state.batch.index = Number(c.dataset.i);
+    closeSheet();
+    renderQuiz(true);
+    scrollTop();
+  });
+  $('sheet-overlay').addEventListener('click', function (e) { if (e.target === e.currentTarget) closeSheet(); });
+  $('sheet-close').onclick = closeSheet;
+  $('result').addEventListener('click', function (e) {
+    var chip = e.target.closest('[data-goto]');
+    if (chip) { jumpTo(Number(chip.dataset.goto)); return; }
+    var fc = e.target.closest('.fchip');
+    if (fc) { state.filter = fc.dataset.filter; applyFilter(); return; }
+    var item = e.target.closest('.res-item.expandable');
+    if (item) {
+      var o = item.querySelector('.res-opts');
+      o.hidden = !o.hidden;
+      item.classList.toggle('open', !o.hidden);
+    }
+  });
+  function goBack() {
+    if (state.view === 'select' || state.view === 'result') { goHome(); return; }
+    if (state.view !== 'quiz') return;
+    var b = state.batch;
+    if (!b.answers.size && !b.marks.size) { state.batch = null; goHome(); return; }
+    dialog({ title: '退出本批次', body: '退出后，本批次已作答的内容不会保存。确定退出吗？', ok: '退出', cancel: '继续答题', danger: true })
+      .then(function (yes) { if (yes) { state.batch = null; goHome(); } });
+  }
+  $('btn-back').onclick = goBack;
+
+  /* ---------- 左滑返回上一页（触摸手势） ----------
+     手指向左滑动超过 60px 且横向位移明显大于纵向时，触发与左上角返回键相同的行为；
+     竖向滚动、双指操作、答题卡 / 弹窗打开时不触发。 */
+  var swipe = { active: false, x: 0, y: 0 };
+  document.addEventListener('touchstart', function (e) {
+    swipe.active = e.touches.length === 1;          // 双指（缩放等）不跟踪
+    if (!swipe.active) return;
+    swipe.x = e.touches[0].clientX;
+    swipe.y = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (!swipe.active) return;
+    if (e.touches.length > 1) { swipe.active = false; return; }
+    var dx = e.touches[0].clientX - swipe.x, dy = e.touches[0].clientY - swipe.y;
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) swipe.active = false;   // 竖向滚动，不算左滑
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!swipe.active) return;
+    swipe.active = false;
+    if (state.sheetOpen || state.dialogOpen) return;   // 答题卡 / 弹窗打开时不响应
+    var dx = e.changedTouches[0].clientX - swipe.x;
+    var dy = e.changedTouches[0].clientY - swipe.y;
+    if (dx <= -60 && Math.abs(dx) > Math.abs(dy) * 1.5) goBack();
+  });
+  document.addEventListener('touchcancel', function () { swipe.active = false; }, { passive: true });
+  document.addEventListener('keydown', function (e) {
+    if (state.dialogOpen) {
+      if (e.key === 'Escape' && dialogDone) { e.preventDefault(); dialogDone(false); }
+      return;
+    }
+    if (state.sheetOpen) { if (e.key === 'Escape') closeSheet(); return; }
+    if (state.view !== 'quiz' || e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); toggleMark(); }
+    else if (/^[a-e]$/i.test(e.key)) { e.preventDefault(); choose(e.key.toUpperCase()); }
+  });
+
+  /* ---------- Android 返回键（仅在 Capacitor 打包的 APK 里生效，浏览器打开无影响） ---------- */
+  var cap = window.Capacitor;
+  if (cap && cap.Plugins && cap.Plugins.App) {
+    cap.Plugins.App.addListener('backButton', function () {
+      if (state.dialogOpen && dialogDone) dialogDone(false);      // 弹窗开着：相当于取消
+      else if (state.sheetOpen) closeSheet();                     // 答题卡开着：关闭答题卡
+      else if (state.view === 'home') cap.Plugins.App.exitApp();  // 首页：退出应用
+      else goBack();                                              // 其余页面：同左上角返回
+    });
+  }
+
+  /* ---------- 启动 ---------- */
+  document.title = '期末刷题 · ' + CONFIG.courseName;
+  renderHome();
+  showView('home');
+})();
+</script>
+</body>
+</html>
